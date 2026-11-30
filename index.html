@@ -1,10 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="uk">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Іл-76 ПС-90 :: МФІ Штурмана (v2.9) + Пульт РЛС (v1.5)</title>
+  <title>Іл-76 ПС-90 :: МФІ КСЭИС-76 РЛЕ (v3.5) + Пульт РЛС (v1.5)</title>
   <style>
     :root {
       --bg: #0b1317;
@@ -388,7 +387,13 @@
       text-transform: uppercase;
       margin: 0 0 10px;
     }
-    .slider-group { margin-bottom: 9px; }
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px 10px;
+    }
+    @media (max-width: 520px) { .sliders-grid { grid-template-columns: 1fr; } }
+    .slider-group { margin-bottom: 4px; }
     .slider-head {
       display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 3px; color: var(--muted);
     }
@@ -407,7 +412,7 @@
 <body>
   <div class="app-wrap">
     <div class="topbar">
-      <h1>Іл-76 ПС-90 :: МФІ v2.9 + Пульт РЛС v1.5</h1>
+      <h1>Іл-76 ПС-90 :: МФІ РЛЕ v3.5 + Пульт РЛС v1.5</h1>
       <span class="badge" id="statusBadge">R75 km • WX • ARINC-429</span>
     </div>
 
@@ -581,31 +586,33 @@
 
         <!-- Симулятор польоту -->
         <div class="sim-card">
-          <div class="card-title">Симулятор польоту (тест режимів v2.9)</div>
+          <div class="card-title">Симулятор польоту (тест РЛЕ v3.5)</div>
 
-          <div class="slider-group">
-            <div class="slider-head"><span>Висота (AGL / MSL) — TAWS & INHIB</span><strong id="valAlt">2400 м</strong></div>
-            <input type="range" id="slAlt" min="40" max="9000" step="20" value="2400" />
-          </div>
-          <div class="slider-group">
-            <div class="slider-head"><span>Вертикальна швидкість VS (траєкторний TAWS)</span><strong id="valVs">0.0 м/с</strong></div>
-            <input type="range" id="slVs" min="-15" max="15" step="0.5" value="0" />
-          </div>
-          <div class="slider-group">
-            <div class="slider-head"><span>Шляховий кут (TRK True)</span><strong id="valTrk">042°</strong></div>
-            <input type="range" id="slTrk" min="0" max="359" step="1" value="42" />
-          </div>
-          <div class="slider-group">
-            <div class="slider-head"><span>Крен (ЦГВ-10П ±40°) / Знос Z</span><strong id="valRoll">0°</strong></div>
-            <input type="range" id="slRoll" min="-50" max="50" step="1" value="0" />
-          </div>
-          <div class="slider-group">
-            <div class="slider-head"><span>Інтенсивність WXR</span><strong id="valWx">75%</strong></div>
-            <input type="range" id="slWx" min="0" max="100" step="5" value="75" />
-          </div>
-          <div class="slider-group">
-            <div class="slider-head"><span>Бічне відхилення Z (шкала CDI)</span><strong id="valZ">+0.4 км</strong></div>
-            <input type="range" id="slZ" min="-4.0" max="4.0" step="0.1" value="0.4" />
+          <div class="sliders-grid">
+            <div class="slider-group">
+              <div class="slider-head"><span>Висота (AGL/MSL)</span><strong id="valAlt">2400 м</strong></div>
+              <input type="range" id="slAlt" min="40" max="9000" step="20" value="2400" />
+            </div>
+            <div class="slider-group">
+              <div class="slider-head"><span>Верт. швидк. VS</span><strong id="valVs">0.0 м/с</strong></div>
+              <input type="range" id="slVs" min="-15" max="15" step="0.5" value="0" />
+            </div>
+            <div class="slider-group">
+              <div class="slider-head"><span>Курс / ПУ (TRK)</span><strong id="valTrk">042°</strong></div>
+              <input type="range" id="slTrk" min="0" max="359" step="1" value="42" />
+            </div>
+            <div class="slider-group">
+              <div class="slider-head"><span>Крен (ЦГВ ±40°)</span><strong id="valRoll">0°</strong></div>
+              <input type="range" id="slRoll" min="-50" max="50" step="1" value="0" />
+            </div>
+            <div class="slider-group">
+              <div class="slider-head"><span>Гроза WXR</span><strong id="valWx">75%</strong></div>
+              <input type="range" id="slWx" min="0" max="100" step="5" value="75" />
+            </div>
+            <div class="slider-group">
+              <div class="slider-head"><span>Зміщення Z (CDI)</span><strong id="valZ">+0.4 км</strong></div>
+              <input type="range" id="slZ" min="-4.0" max="4.0" step="0.1" value="0.4" />
+            </div>
           </div>
 
           <div class="preset-row">
@@ -613,8 +620,11 @@
             <button class="b-btn" id="preWxr" type="button">Гроза WXR</button>
             <button class="b-btn" id="preTest" type="button">Фото TEST</button>
             <button class="b-btn" id="prePln" type="button">Фото PLN</button>
-            <button class="b-btn" id="preTrfc" type="button">Трафік TCAS</button>
+            <button class="b-btn" id="preExp" type="button">Фото EXP</button>
             <button class="b-btn" id="preInhib" type="button">TAWS INHIB</button>
+            <button class="b-btn" id="preSpsFail" type="button">Отказ СПС</button>
+            <button class="b-btn" id="preStabOff" type="button">СТАБ ВЫКЛ</button>
+            <button class="b-btn" id="preTrfcTog" type="button">TRFC ВКЛ/ВЫКЛ</button>
           </div>
         </div>
       </div>
@@ -647,8 +657,10 @@
         unitsNm: false,
         dispFmt: 0,         // 0=ARC, 1=NAV(360), 2=PLN(North-Up)
         showTaws: true,
+        showVsd: false,
         showWxr: true,
         showTrfc: true,
+        spsFail: false,
         showMap: false,
         showTabl: false,
         showF1: true,
@@ -689,6 +701,7 @@
       };
       function flashMsg(s) { st.msg = s; st.msgTimer = 3.5; }
       function isWorkMode(m) { return m >= 1 && m <= 6 && m !== 2; }
+      function deg360(x) { return Math.round((((x || 0) % 360) + 360) % 360) % 360; }
 
       // Реалістичний маршрут ЛЗШ із поворотами (чітко видно в ARC, NAV і PLN)
       const ROUTE = [
@@ -946,42 +959,130 @@
         const isTest = st.testMode && !rdrOff;
         const fmt    = isTest ? 0 : st.dispFmt;
         const cx = W / 2;
-        const cy = (fmt === 0) ? Math.round(H * 0.68) : Math.round(H * 0.49);
-        const R  = (fmt === 0) ? Math.round(Math.min(W * 0.48, H * 0.54)) : Math.round(Math.min(W * 0.42, H * 0.36));
+        const isSector = (fmt === 0 || fmt === 3);
+        // 100% РЛЕ (схема 1 / фото 1000068410.jpg): дуга курсу максимально наближена до ПУ [042] М (91.5% висоти!)
+        const cy = isSector ? Math.round(H * 0.69) : Math.round(H * 0.48);
+        const R  = isSector ? Math.round(H * 0.605) : Math.round(Math.min(W * 0.43, H * 0.35));
         const brt = st.brt;
 
         const rdrAct = !rdrOff && !stby && !isTest;
         const effWxr  = rdrAct && st.showWxr;
         const effMap  = rdrAct && st.showMap;
         const effTaws = !isTest && st.showTaws && !st.tawsInhib;
-        const effTrfc = !isTest && st.showTrfc;
+        const effTrfc = !isTest && st.showTrfc && !st.spsFail;
 
-        // 1. TEST-шаблон (Фото 2: 5 смуг із пурпуровим центром + 2 клини ±45°)
+        // 1. Автентичний екран TEST-WX 1:1 за реальним фото 1000068897.jpg
         if (isTest) {
-          const bands = [
-            [0.06, 0.24, `rgba(${Math.round(220*brt)},${Math.round(28*brt)},${Math.round(220*brt)},0.95)`],
-            [0.24, 0.48, `rgba(${Math.round(16*brt)},${Math.round(196*brt)},${Math.round(48*brt)},0.92)`],
-            [0.48, 0.68, `rgba(${Math.round(245*brt)},${Math.round(214*brt)},${Math.round(16*brt)},0.92)`],
-            [0.68, 0.86, `rgba(${Math.round(235*brt)},${Math.round(36*brt)},${Math.round(26*brt)},0.94)`],
-            [0.86, 1.00, `rgba(${Math.round(220*brt)},${Math.round(28*brt)},${Math.round(220*brt)},0.95)`],
-          ];
-          bands.forEach(([f0, f1, col]) => {
+          const tcy = Math.round(H * 0.69);
+          const tR  = Math.round(Math.min(W * 0.66, H * 0.56));
+          const lav = `rgba(${Math.round(154*brt)},${Math.round(138*brt)},${Math.round(200*brt)},1)`;
+          const grn = `rgba(${Math.round(62*brt)},${Math.round(144*brt)},${Math.round(36*brt)},1)`;
+          const yel = `rgba(${Math.round(216*brt)},${Math.round(184*brt)},${Math.round(20*brt)},1)`;
+          const red = `rgba(${Math.round(210*brt)},${Math.round(46*brt)},${Math.round(26*brt)},1)`;
+          const wh  = `rgba(${Math.round(240*brt)},${Math.round(245*brt)},${Math.round(248*brt)},1)`;
+
+          ctx.save();
+          ctx.beginPath(); ctx.rect(0, 0, W, tcy); ctx.clip();
+          [[0.08, 0.25, lav], [0.25, 0.47, grn], [0.47, 0.69, yel], [0.69, 0.85, red], [0.85, 1.00, lav]].forEach(([f0, f1, col]) => {
             ctx.fillStyle = col;
             ctx.beginPath();
-            ctx.arc(cx, cy, R * f1, Math.PI, 0, false);
-            ctx.arc(cx, cy, R * f0, 0, Math.PI, true);
+            ctx.arc(cx, tcy, tR * f1, Math.PI, 0, false);
+            ctx.arc(cx, tcy, tR * f0, 0, Math.PI, true);
             ctx.closePath();
             ctx.fill();
           });
-          // 2 пурпурові клини ±45° (як на фото 1000068897.jpg)
-          [[-48, -42], [42, 48]].forEach(([a0, a1]) => {
-            ctx.fillStyle = `rgba(${Math.round(220*brt)},${Math.round(28*brt)},${Math.round(220*brt)},0.96)`;
+          // 2 лавандові клини ±45° від внутрішньої до зовнішньої лавандової смуги
+          [[-47.5, -42.5], [42.5, 47.5]].forEach(([a0, a1]) => {
+            ctx.fillStyle = lav;
             ctx.beginPath();
-            ctx.arc(cx, cy, R * 0.88, (a0 - 90) * Math.PI / 180, (a1 - 90) * Math.PI / 180);
-            ctx.arc(cx, cy, R * 0.24, (a1 - 90) * Math.PI / 180, (a0 - 90) * Math.PI / 180, true);
+            ctx.arc(cx, tcy, tR * 0.86, (a0 - 90) * Math.PI / 180, (a1 - 90) * Math.PI / 180);
+            ctx.arc(cx, tcy, tR * 0.24, (a1 - 90) * Math.PI / 180, (a0 - 90) * Math.PI / 180, true);
             ctx.closePath();
             ctx.fill();
           });
+          ctx.fillStyle = "#020304";
+          ctx.beginPath(); ctx.arc(cx, tcy, tR * 0.08, 0, Math.PI * 2); ctx.fill();
+
+          // Темна тонка пунктирна сітка + вертикальна вісь + білий круглий візир на 50% дальності
+          ctx.strokeStyle = "rgba(15,18,20,0.72)"; ctx.lineWidth = 1.1; ctx.setLineDash([4, 3]);
+          [0.25, 0.50, 0.75].forEach(f => { ctx.beginPath(); ctx.arc(cx, tcy, tR * f, Math.PI, 0, false); ctx.stroke(); });
+          ctx.setLineDash([]);
+          ctx.beginPath(); ctx.moveTo(cx, tcy - tR * 0.08); ctx.lineTo(cx, tcy - tR); ctx.stroke();
+          [0.25, 0.50, 0.75].forEach(f => { ctx.beginPath(); ctx.moveTo(cx - 5, tcy - tR * f); ctx.lineTo(cx + 5, tcy - tR * f); ctx.stroke(); });
+
+          const vy = tcy - tR * 0.50;
+          ctx.strokeStyle = wh; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.arc(cx, vy, 9, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(cx - 12, vy); ctx.lineTo(cx + 12, vy); ctx.moveTo(cx, vy - 12); ctx.lineTo(cx, vy + 12); ctx.stroke();
+          ctx.restore();
+
+          // Базова лінія під сектором та оранжевий літачок
+          ctx.strokeStyle = "rgba(115,122,126,0.85)"; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.moveTo(0, tcy); ctx.lineTo(W, tcy); ctx.stroke();
+          drawAircraft(cx, tcy + 10, 0);
+
+          // Верхні написи (лише R та WXR, як на фото!)
+          ctx.fillStyle = wh; ctx.font = "bold 15px monospace"; ctx.textAlign = "left";
+          ctx.fillText("R " + rangeDisp(), Math.round(W * 0.24), 30);
+          ctx.font = "bold 13px monospace";
+          ctx.fillText("WXR", 16, 62);
+
+          // Нижня панель TEST-WX (під лінією-роздільником)
+          const divY = Math.round(H * 0.775);
+          ctx.strokeStyle = "rgba(115,122,126,0.85)"; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.moveTo(8, divY); ctx.lineTo(W - 8, divY); ctx.stroke();
+
+          const scNum = st.unitsNm ? SCALES_NM[st.rangeIdx] : SCALES_KM[st.rangeIdx];
+          const scU = st.unitsNm ? "nm" : "km";
+          const rem = Math.max(0, Math.ceil(10 - st.testTimer));
+
+          // Стовпець 1: TEST-WX / AZM / D
+          ctx.textAlign = "left"; ctx.font = "bold 13px monospace";
+          ctx.fillStyle = "#e89a28"; ctx.fillText("TEST-WX", 16, divY + 22);
+          ctx.fillStyle = wh;        ctx.fillText("AZM  0°", 16, divY + 42);
+          ctx.fillText(`D ${(scNum * 0.5).toFixed(2)} ${scU}`, 16, divY + 62);
+          ctx.fillStyle = "#8ea3aa"; ctx.font = "11px monospace";
+          ctx.fillText(`INHIB (${rem}s)`, 16, H - 14);
+
+          // Стовпець 2: TRANS1 / EQN
+          ctx.font = "bold 13px monospace";
+          ctx.fillStyle = wh;        ctx.fillText("TRANS1", Math.round(W * 0.30), divY + 34);
+          ctx.fillStyle = "#e89a28"; ctx.fillText("EQN",    Math.round(W * 0.30), divY + 54);
+
+          // Стовпець 3: Вертикальна шкала TILT (+7° .. -25°) + рамка значення
+          const tx = Math.round(W * 0.61), tTop = divY + 26, tBot = H - 46;
+          const tiltCl = Math.max(-25, Math.min(7, st.tiltDeg));
+          const tPy = tBot - ((tiltCl + 25) / 32) * (tBot - tTop);
+          ctx.textAlign = "center"; ctx.font = "bold 11px monospace"; ctx.fillStyle = wh;
+          ctx.fillText("+7°", tx, tTop - 6);
+          ctx.fillText("-25°", tx, tBot + 14);
+          ctx.fillText("TILT", tx, tBot + 28);
+          ctx.fillText(st.stab ? "STAB" : "MAN", tx, tBot + 41);
+          ctx.strokeStyle = wh; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(tx, tTop); ctx.lineTo(tx, tBot);
+          ctx.moveTo(tx - 5, tTop); ctx.lineTo(tx + 5, tTop);
+          ctx.moveTo(tx - 5, tBot); ctx.lineTo(tx + 5, tBot); ctx.stroke();
+          ctx.fillStyle = wh;
+          ctx.beginPath(); ctx.moveTo(tx + 2, tPy); ctx.lineTo(tx + 10, tPy - 4); ctx.lineTo(tx + 10, tPy + 4); ctx.closePath(); ctx.fill();
+          const boxY = Math.round((tTop + tBot) * 0.5) - 9;
+          ctx.strokeStyle = wh; ctx.lineWidth = 1.2; ctx.strokeRect(tx - 60, boxY, 54, 18);
+          ctx.fillText(`${st.tiltDeg >= 0 ? "+" : ""}${st.tiltDeg.toFixed(2)}°`, tx - 33, boxY + 13);
+
+          // Стовпець 4: Вертикальна зелена шкала GAIN (max .. min)
+          const gx = Math.round(W * 0.81);
+          const gainV = st.gainAuto ? 0.92 : Math.max(0, Math.min(1, st.gain));
+          const gPy = tBot - gainV * (tBot - tTop);
+          ctx.fillStyle = "#5ee038"; ctx.strokeStyle = "#5ee038"; ctx.lineWidth = 1.6;
+          ctx.fillText("max",  gx, tTop - 6);
+          ctx.fillText("min",  gx, tBot + 14);
+          ctx.fillText("GAIN", gx, tBot + 28);
+          ctx.beginPath(); ctx.moveTo(gx, tTop); ctx.lineTo(gx, tBot);
+          ctx.moveTo(gx - 5, tTop); ctx.lineTo(gx + 5, tTop);
+          ctx.moveTo(gx - 5, tBot); ctx.lineTo(gx + 5, tBot); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(gx + 2, gPy); ctx.lineTo(gx + 10, gPy - 4); ctx.lineTo(gx + 10, gPy + 4); ctx.closePath(); ctx.fill();
+
+          ctx.restore();
+          return;
         } else if (fmt === 0 && (effWxr || effTaws || effMap)) {
           // 2. Радіолокаційні шари (кешовані в offscreen layerCanvas для плавних 60 fps на мобільних!)
           const lKey = `${sc}|${st.altM}|${st.trkDeg}|${st.rollDeg}|${st.wxDrive}|${st.tiltDeg}|${st.gain}|${st.gainAuto}|${brt}|${effWxr}|${effTaws}|${effMap}|${st.stab}`;
@@ -1053,73 +1154,145 @@
           ctx.drawImage(layerCanvas, 0, 0);
         }
 
-        // 3. Сітка ARC або біла 360° шкала курсу в NAV/PLN (Фото 3 і 5)
+        // 3. 100% РЛЕ КСЭИС-76: Секторна висока дуга курсу (схема 1) або Кругова 360° (схема 2)
         const blueC = `rgba(${Math.round(58*brt)},${Math.round(136*brt)},${Math.round(255*brt)},0.95)`;
+        const blueDim = `rgba(${Math.round(44*brt)},${Math.round(100*brt)},${Math.round(205*brt)},0.58)`;
         const whiteC = `rgba(${Math.round(242*brt)},${Math.round(247*brt)},${Math.round(250*brt)},1)`;
-        ctx.lineWidth = 1.6;
-        if (fmt === 0) {
-          ctx.strokeStyle = blueC;
-          ctx.beginPath(); ctx.moveTo(cx - R, cy); ctx.lineTo(cx + R, cy); ctx.stroke();
-          for (let i = 1; i <= 3; i++) {
-            ctx.beginPath(); ctx.arc(cx, cy, R * i / 3, Math.PI, 0, false); ctx.stroke();
-          }
+        const scDispNum = st.unitsNm ? SCALES_NM[st.rangeIdx] : SCALES_KM[st.rangeIdx];
+        const ap = ROUTE[ACTIVE_WPT];
+        const apDistKm = Math.hypot(ap.n, ap.e);
+        const apBrgDeg = (Math.atan2(ap.e, ap.n) * 180 / Math.PI + 360) % 360;
+        const roseRot = (fmt === 2) ? st.psiDeg : st.trkDeg;
+
+        if (isSector) {
+          ctx.save();
+          ctx.beginPath(); ctx.rect(0, 0, W, H - 62); ctx.clip();
+          // Пунктирні кільця дальності: внутрішнє 0.25 R — повне 360° (РЛЕ 1000069369.jpg), 0.50/0.75 R — півкола
+          ctx.strokeStyle = blueDim; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(W, cy); ctx.stroke();
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath(); ctx.arc(cx, cy, R * 0.25, 0, Math.PI * 2); ctx.stroke();
+          [0.50, 0.75].forEach(f => { ctx.beginPath(); ctx.arc(cx, cy, R * f, Math.PI, 0, false); ctx.stroke(); });
           [-60, -30, 0, 30, 60].forEach(deg => {
             const rad = (deg - 90) * Math.PI / 180;
             ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + R * Math.cos(rad), cy + R * Math.sin(rad)); ctx.stroke();
           });
-          ctx.fillStyle = whiteC;
-          ctx.beginPath();
-          ctx.moveTo(cx, cy - R - 4); ctx.lineTo(cx - 6, cy - R - 14); ctx.lineTo(cx + 6, cy - R - 14);
-          ctx.closePath(); ctx.fill();
-
-          if (!isTest && !st.freeze && (effWxr || effMap)) {
+          ctx.setLineDash([]);
+          if (fmt === 0 && !st.freeze && (effWxr || effMap)) {
             const ar = (st.antDeg - 90) * Math.PI / 180;
-            ctx.strokeStyle = `rgba(110,245,165,${0.42*brt})`;
+            ctx.strokeStyle = `rgba(110,245,165,${0.42*brt})`; ctx.lineWidth = 1.6;
             ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + R * Math.cos(ar), cy + R * Math.sin(ar)); ctx.stroke();
           }
-        } else {
-          ctx.strokeStyle = blueC;
-          for (let i = 1; i <= 2; i++) { ctx.beginPath(); ctx.arc(cx, cy, R * i / 3, 0, Math.PI * 2); ctx.stroke(); }
-          ctx.strokeStyle = whiteC;
-          ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
-          const roseRot = (fmt === 2) ? 0 : st.trkDeg;
+
+          // Поз. 14: Висока біла градуйована дуга курсу/ПУ (вершина на 88% висоти!)
+          ctx.strokeStyle = whiteC; ctx.lineWidth = 1.9;
+          ctx.beginPath(); ctx.arc(cx, cy, R, (-90 - 45) * Math.PI / 180, (-90 + 45) * Math.PI / 180, false); ctx.stroke();
           ctx.font = "bold 12px monospace"; ctx.textAlign = "center"; ctx.fillStyle = whiteC;
-          for (let a = 0; a < 360; a += 10) {
+          const aStart = Math.floor((st.trkDeg - 46) / 2) * 2;
+          for (let a = aStart; a <= aStart + 92; a += 2) {
+            const rel = ((a - st.trkDeg + 540) % 360) - 180;
+            if (Math.abs(rel) <= 44) {
+              const rad = rel * Math.PI / 180;
+              const is10 = (a % 10 === 0), is5 = (a % 5 === 0);
+              const rIn = is10 ? R - 11 : (is5 ? R - 7 : R - 4);
+              ctx.lineWidth = is10 ? 1.6 : 1.1;
+              ctx.beginPath();
+              ctx.moveTo(cx + rIn * Math.sin(rad), cy - rIn * Math.cos(rad));
+              ctx.lineTo(cx + R * Math.sin(rad), cy - R * Math.cos(rad));
+              ctx.stroke();
+              if (is10) {
+                const hNum = Math.floor((((a % 360) + 360) % 360) / 10);
+                ctx.fillText(hNum === 0 ? "С" : String(hNum), cx + (R - 22) * Math.sin(rad), cy - (R - 22) * Math.cos(rad) + 4);
+              }
+            }
+          }
+
+          // Поз. 32 (всередині дуги): білий трикутник ПУ
+          const topArcY = cy - R;
+          ctx.fillStyle = whiteC;
+          ctx.beginPath(); ctx.moveTo(cx, topArcY + 1); ctx.lineTo(cx - 5, topArcY + 10); ctx.lineTo(cx + 5, topArcY + 10); ctx.closePath(); ctx.fill();
+          // Поз. 33 (зовні дуги): трикутник поточного КУРСУ (psi - trk)
+          const hdgRel = Math.max(-42, Math.min(42, ((st.psiDeg - st.trkDeg + 540) % 360) - 180));
+          const hra = hdgRel * Math.PI / 180;
+          const hx = cx + (R + 2) * Math.sin(hra), hy = cy - (R + 2) * Math.cos(hra);
+          ctx.beginPath(); ctx.moveTo(hx, hy);
+          ctx.lineTo(hx + 8 * Math.sin(hra) - 4 * Math.cos(hra), hy - 8 * Math.cos(hra) - 4 * Math.sin(hra));
+          ctx.lineTo(hx + 8 * Math.sin(hra) + 4 * Math.cos(hra), hy - 8 * Math.cos(hra) + 4 * Math.sin(hra));
+          ctx.closePath(); ctx.fill();
+          // Поз. 6 (зовні дуги): індекс заданого курсу CRS
+          const crsRel = ((st.crsDeg - st.trkDeg + 540) % 360) - 180;
+          if (Math.abs(crsRel) <= 42) {
+            const cra = crsRel * Math.PI / 180;
+            ctx.strokeStyle = "#eb2ceb"; ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            ctx.moveTo(cx + (R + 1) * Math.sin(cra), cy - (R + 1) * Math.cos(cra));
+            ctx.lineTo(cx + (R + 11) * Math.sin(cra), cy - (R + 11) * Math.cos(cra));
+            ctx.stroke();
+          }
+          // Поз. 13: стрілка ЗПУ з поперечною рискою
+          const zpuRel = ((apBrgDeg - st.trkDeg + 540) % 360) - 180;
+          if (Math.abs(zpuRel) <= 42) {
+            const zra = zpuRel * Math.PI / 180;
+            ctx.strokeStyle = "#eb2ceb"; ctx.lineWidth = 2.0;
+            ctx.beginPath();
+            ctx.moveTo(cx + (R - 2) * Math.sin(zra), cy - (R - 2) * Math.cos(zra));
+            ctx.lineTo(cx + (R - 18) * Math.sin(zra), cy - (R - 18) * Math.cos(zra));
+            const zmx = cx + (R - 12) * Math.sin(zra), zmy = cy - (R - 12) * Math.cos(zra);
+            ctx.moveTo(zmx - 5 * Math.cos(zra), zmy - 5 * Math.sin(zra));
+            ctx.lineTo(zmx + 5 * Math.cos(zra), zmy + 5 * Math.sin(zra));
+            ctx.stroke();
+          }
+          ctx.restore();
+        } else {
+          // Круговий формат 360° (3 пунктирні кільця кроком R/4 + 12 променів кожні 30°)
+          ctx.strokeStyle = blueDim; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.2;
+          for (let a = 0; a < 360; a += 30) {
+            const rad = a * Math.PI / 180;
+            ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + R * Math.sin(rad), cy - R * Math.cos(rad)); ctx.stroke();
+          }
+          for (let i = 1; i <= 3; i++) {
+            ctx.beginPath(); ctx.arc(cx, cy, R * i * 0.25, 0, Math.PI * 2); ctx.stroke();
+            const rv = scDispNum * i * 0.25;
+            ctx.fillStyle = blueC; ctx.font = "bold 11px monospace"; ctx.textAlign = "left";
+            ctx.fillText(rv < 10 ? rv.toFixed(2).replace(/0$/, "") : String(Math.round(rv)), cx + (R * i * 0.25) * 0.52, cy - (R * i * 0.25) * 0.78);
+          }
+          ctx.setLineDash([]); ctx.lineWidth = 1.8; ctx.strokeStyle = whiteC;
+          ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+          ctx.font = "bold 12px monospace"; ctx.textAlign = "center"; ctx.fillStyle = whiteC;
+          for (let a = 0; a < 360; a += 5) {
             const rad = (a - roseRot) * Math.PI / 180;
-            const maj = (a % 30 === 0);
-            const rIn = maj ? R * 0.91 : R * 0.95;
+            const is30 = (a % 30 === 0), is10 = (a % 10 === 0);
+            const rIn = is30 ? R * 0.90 : (is10 ? R * 0.93 : R * 0.96);
+            ctx.lineWidth = is30 ? 1.6 : 1.0;
             ctx.beginPath();
             ctx.moveTo(cx + rIn * Math.sin(rad), cy - rIn * Math.cos(rad));
             ctx.lineTo(cx + R * Math.sin(rad), cy - R * Math.cos(rad));
             ctx.stroke();
-            if (maj && a > 0) {
-              ctx.fillText(String(Math.floor(a / 10)), cx + R * 0.82 * Math.sin(rad), cy - R * 0.82 * Math.cos(rad) + 4);
-            }
+            if (is30) ctx.fillText(a === 0 ? "С" : String(Math.floor(a / 10)), cx + R * 0.80 * Math.sin(rad), cy - R * 0.80 * Math.cos(rad) + 4);
           }
-          // Лінія курсу CRS (ручка CRS на пульті)
+          ctx.fillStyle = whiteC;
+          ctx.beginPath(); ctx.moveTo(cx, cy - R + 1); ctx.lineTo(cx - 5, cy - R + 10); ctx.lineTo(cx + 5, cy - R + 10); ctx.closePath(); ctx.fill();
           const crsRad = (st.crsDeg - roseRot) * Math.PI / 180;
-          ctx.strokeStyle = "rgba(32, 235, 255, 0.48)";
-          ctx.setLineDash([6, 4]);
+          ctx.strokeStyle = "rgba(32, 235, 255, 0.48)"; ctx.setLineDash([6, 4]); ctx.lineWidth = 1.4;
           ctx.beginPath();
           ctx.moveTo(cx - R * Math.sin(crsRad), cy + R * Math.cos(crsRad));
           ctx.lineTo(cx + R * Math.sin(crsRad), cy - R * Math.cos(crsRad));
-          ctx.stroke();
-          ctx.setLineDash([]);
-          if (fmt === 2) {
-            ctx.fillStyle = "#20ebff"; ctx.font = "bold 16px monospace";
-            ctx.fillText("N", cx, cy - R - 8);
-          }
+          ctx.stroke(); ctx.setLineDash([]);
         }
 
         // 4. Навігаційний шар ЛЗШ + обводка halo + TCAS
         if (!isTest) {
           ctx.save();
           ctx.beginPath();
-          if (fmt === 0) { ctx.arc(cx, cy, R, Math.PI, 0, false); ctx.closePath(); }
-          else { ctx.arc(cx, cy, R, 0, Math.PI * 2); }
+          if (isSector) {
+            ctx.arc(cx, cy, R, Math.PI, 0, false);
+            ctx.arc(cx, cy, R * 0.25, 0, Math.PI, false);
+            ctx.closePath();
+          }
+          else { ctx.rect(6, 82, W - 12, H - 156); }
           ctx.clip();
 
-          const rot = (fmt === 2) ? 0 : (st.trkDeg * Math.PI / 180);
+          const rot = ((fmt === 2) ? st.psiDeg : st.trkDeg) * Math.PI / 180;
           const ch = Math.cos(rot), sh = Math.sin(rot), ppk = R / sc;
           const toScr = (nKm, eKm) => [cx + (eKm * ch - nKm * sh) * ppk, cy - (eKm * sh + nKm * ch) * ppk];
 
@@ -1204,133 +1377,286 @@
         }
 
         // 5. Літак (із кутом зносу в NAV і курсом у PLN)
-        const acRot = (fmt === 2) ? st.psiDeg : ((fmt === 1) ? (st.psiDeg - st.trkDeg) : 0);
-        drawAircraft(cx, cy + (fmt === 0 ? 12 : 0), acRot);
+        const acRot = (fmt === 1 || fmt === 3) ? (st.psiDeg - st.trkDeg) : 0;
+        drawAircraft(cx, cy, acRot);
 
-        // 6. Верхня телеметрія
-        ctx.fillStyle = whiteC; ctx.font = "bold 18px monospace"; ctx.textAlign = "left";
-        ctx.fillText("R" + rangeDisp(), 18, 32);
-
-        ctx.textAlign = "center";
-        if (fmt === 2) {
-          ctx.fillStyle = "#20ebff"; ctx.fillText("PLN  NORTH UP", cx, 32);
-        } else {
-          ctx.strokeStyle = whiteC; ctx.lineWidth = 1.4; ctx.strokeRect(cx - 58, 12, 116, 26);
-          ctx.fillStyle = whiteC; ctx.fillText(`TRK ${String(st.trkDeg).padStart(3,"0")}° T`, cx, 31);
-        }
-
-        const da = ((st.trkDeg - st.psiDeg + 540) % 360) - 180;
-        ctx.textAlign = "right"; ctx.font = "bold 14px monospace"; ctx.fillStyle = whiteC;
-        ctx.fillText(st.azmDa ? `CRS ${String(st.crsDeg).padStart(3,"0")}°` : `DA ${da >= 0 ? "+" : ""}${da}°`, W - 16, 30);
-
-        const tags = [];
-        if (isTest) tags.push("TEST");
-        else {
-          if (fmt === 0) {
-            if (effTaws) tags.push("TAWS");
-            if (rdrOff) tags.push("RDR OFF");
-            else if (stby) tags.push("STBY");
-            else { if (effWxr) tags.push("WXR"); if (effMap) tags.push("MAP"); }
-            if (st.freeze) tags.push("STOP");
-          } else {
-            if (effWxr || effMap) tags.push("RDR:ARC");
-            if (effTaws) tags.push("TAWS");
-          }
-          if (effTrfc) tags.push("TRFC");
-          if (st.pltNav) tags.push("PLT");
-          if (st.rsrvCh) tags.push("RSRV");
-        }
-        ctx.textAlign = "left"; ctx.fillStyle = "#20ebff"; ctx.font = "bold 12px monospace";
-        ctx.fillText(tags.join(" "), 18, 54);
-
+        // 6. ВЕРХНЯ ПАНЕЛЬ РЛЕ КСЭИС-76 (позиції 1..12, 29..33)
         const stabOk = st.stab && Math.abs(st.rollDeg) <= 40;
+        const da = ((st.trkDeg - st.psiDeg + 540) % 360) - 180;
+        const phaseS = st.altM < 150 ? "ВЗЛ" : (st.vsMs > 2 ? "НАБ" : (st.vsMs < -2 ? "СНЖ" : "СМП"));
+        const legS = ap ? ap.id : "---";
+
+        // Поз. 1 (СМП) + Поз. 2 (активний ППМ/ділянка)
+        ctx.font = "bold 12px monospace"; ctx.textAlign = "left";
+        ctx.fillStyle = "#20ebff"; ctx.fillText(phaseS, 10, 20);
+        ctx.fillStyle = whiteC;    ctx.fillText(legS, 46, 20);
+        // Поз. 2 (ИНС/СНС) + Поз. 3 (М 75 км)
+        ctx.fillStyle = "#22e050"; ctx.fillText("ИНС/СНС", 10, 38);
+        ctx.fillStyle = whiteC;    ctx.fillText(`М ${scDispNum} ${st.unitsNm ? "nm" : "км"}`, 74, 38);
+        // Поз. 33/31 (КУРС / ПРОСМ) + Поз. 32/30 (С ↗ у рамці)
+        ctx.fillText(fmt === 2 ? "ПРОСМ" : "КУРС", 10, 56);
+        ctx.strokeStyle = whiteC; ctx.lineWidth = 1.1; ctx.strokeRect(10, 62, 38, 16);
+        ctx.fillText("С", 14, 74);
+        ctx.save(); ctx.translate(36, 70); ctx.rotate(-roseRot * Math.PI / 180);
+        ctx.strokeStyle = whiteC; ctx.fillStyle = whiteC; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(0, 5); ctx.lineTo(0, -5); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, -7); ctx.lineTo(-2.6, -2); ctx.lineTo(2.6, -2); ctx.closePath(); ctx.fill();
+        ctx.restore();
+
+        // Поз. 4, 5, 7 (по центру над дугою): ПУ [042] М
+        const bw = 46, bh = 20, byCnt = 24;
+        ctx.textAlign = "right"; ctx.fillStyle = whiteC; ctx.font = "bold 12px monospace";
+        ctx.fillText(fmt === 2 ? "К" : "ПУ", cx - bw / 2 - 6, byCnt + 14);
+        ctx.strokeStyle = whiteC; ctx.lineWidth = 1.4; ctx.strokeRect(cx - bw / 2, byCnt, bw, bh);
+        ctx.textAlign = "center"; ctx.font = "bold 14px monospace";
+        ctx.fillText(String(fmt === 2 ? st.psiDeg : st.trkDeg).padStart(3, "0"), cx, byCnt + 15);
+        ctx.textAlign = "left"; ctx.font = "bold 12px monospace";
+        ctx.fillText("М", cx + bw / 2 + 6, byCnt + 14);
+
+        // Поз. 8 (ГНАВ), Поз. 9 (ВНАВ), Поз. 10 (УС -4°)
+        ctx.fillStyle = st.showCdu ? "#22e050" : "#8ea3aa"; ctx.fillText("ГНАВ", cx + 38, 20);
+        ctx.fillStyle = "#8ea3aa"; ctx.fillText("ВНАВ", cx + 80, 20);
         ctx.textAlign = "right"; ctx.fillStyle = whiteC;
-        ctx.fillText(`TILT ${st.tiltDeg >= 0 ? "+" : ""}${st.tiltDeg.toFixed(1)}°`, W - 16, 54);
-        ctx.fillStyle = st.showCdu ? "#22e050" : "#8ea3aa";
-        ctx.fillText(st.showCdu ? "ENROUTE" : "FREE", W - 16, 72);
-        if (!stabOk) { ctx.fillStyle = "#ffbe18"; ctx.fillText("STAB OFF", W - 16, 90); }
-        if (st.msgTimer > 0 && st.msg) {
-          ctx.textAlign = "left"; ctx.font = "bold 11px monospace";
-          const mw = Math.min(W * 0.60, Math.max(120, st.msg.length * 7.2 + 16));
-          ctx.fillStyle = "rgba(4,6,10,0.86)"; ctx.fillRect(14, 60, mw, 18);
-          ctx.fillStyle = "#ffbe18"; ctx.fillText(st.msg, 18, 73);
+        ctx.fillText(st.azmDa ? `ЗК ${String(st.crsDeg).padStart(3,"0")}°` : `УС ${da >= 0 ? "+" : ""}${da}°`, W - 10, 20);
+
+        // Поз. 11 (вітер) + Поз. 12 (літак у колі з вектором вітру!)
+        const wDir = 155, wSpd = st.unitsNm ? "20 kt" : "36 км/ч";
+        ctx.fillText(`${wDir}°/${wSpd}`, W - 10, 38);
+        const wcx = W - 30, wcy = 68, wr = 18;
+        ctx.strokeStyle = whiteC; ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.arc(wcx, wcy, wr, 0, Math.PI * 2); ctx.stroke();
+        // Контур літачка в колі
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(wcx, wcy - 8); ctx.lineTo(wcx, wcy + 7);
+        ctx.moveTo(wcx - 8, wcy - 1); ctx.lineTo(wcx + 8, wcy - 1);
+        ctx.moveTo(wcx - 3.5, wcy + 5.5); ctx.lineTo(wcx + 3.5, wcy + 5.5);
+        ctx.stroke();
+        // Стрілка напрямку вітру відносно осі літака
+        const rw = ((wDir - st.psiDeg + 360) % 360) * Math.PI / 180;
+        const wx1 = wcx + wr * 0.95 * Math.sin(rw), wy1 = wcy - wr * 0.95 * Math.cos(rw);
+        const wx2 = wcx + wr * 0.35 * Math.sin(rw), wy2 = wcy - wr * 0.35 * Math.cos(rw);
+        ctx.strokeStyle = "#20ebff"; ctx.fillStyle = "#20ebff"; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(wx1, wy1); ctx.lineTo(wx2, wy2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(wx2, wy2);
+        ctx.lineTo(wx2 + 5 * Math.sin(rw) - 2.6 * Math.cos(rw), wy2 - 5 * Math.cos(rw) - 2.6 * Math.sin(rw));
+        ctx.lineTo(wx2 + 5 * Math.sin(rw) + 2.6 * Math.cos(rw), wy2 - 5 * Math.cos(rw) + 2.6 * Math.sin(rw));
+        ctx.closePath(); ctx.fill();
+
+        // Поз. 29, 30, 31: Поле попереджень прямо під вершиною шкали!
+        let warnY = (isSector ? (cy - R + 38) : (cy - R + 36));
+        ctx.font = "bold 12px monospace"; ctx.textAlign = "center";
+        if (effWxr && st.wxDrive >= 0.45) {
+          ctx.fillStyle = "rgba(78,52,6,0.92)"; ctx.fillRect(cx - 64, warnY - 12, 128, 17);
+          ctx.strokeStyle = "#ffbe18"; ctx.lineWidth = 1.1; ctx.strokeRect(cx - 64, warnY - 12, 128, 17);
+          ctx.fillStyle = "#ffbe18"; ctx.fillText("ВНИМАНИЕ РЛС-Н", cx, warnY);
+          warnY += 20;
+        }
+        if (!st.showTrfc) {
+          ctx.fillStyle = "rgba(4,6,10,0.88)"; ctx.fillRect(cx - 46, warnY - 12, 92, 17);
+          ctx.fillStyle = "#8ea3aa"; ctx.fillText("TRFC ВЫКЛ", cx, warnY);
+          warnY += 20;
+        } else if (st.spsFail) {
+          const spsS = isSector ? "СПС НЕТ ДАННЫХ" : "НЕТ ДАННЫХ ОТ СПС";
+          const swB = isSector ? 124 : 150;
+          ctx.fillStyle = "rgba(4,6,10,0.88)"; ctx.fillRect(cx - swB / 2, warnY - 12, swB, 17);
+          ctx.strokeStyle = whiteC; ctx.lineWidth = 1.1; ctx.strokeRect(cx - swB / 2, warnY - 12, swB, 17);
+          ctx.fillStyle = whiteC; ctx.fillText(spsS, cx, warnY);
+          warnY += 20;
+        }
+        if (fmt === 2) {
+          ctx.fillStyle = "rgba(4,6,10,0.88)"; ctx.fillRect(cx - 42, warnY - 12, 84, 17);
+          ctx.strokeStyle = "#20ebff"; ctx.lineWidth = 1.1; ctx.strokeRect(cx - 42, warnY - 12, 84, 17);
+          ctx.fillStyle = "#20ebff"; ctx.fillText("ПРОСМОТР", cx, warnY);
+          warnY += 20;
+        }
+        if (!st.stab) {
+          ctx.fillStyle = "rgba(4,6,10,0.88)"; ctx.fillRect(cx - 46, warnY - 12, 92, 17);
+          ctx.fillStyle = "#ffbe18"; ctx.fillText("СТАБ ВЫКЛ", cx, warnY);
+          warnY += 20;
+        } else if (!stabOk) {
+          ctx.fillStyle = "rgba(88,10,10,0.92)"; ctx.fillRect(cx - 58, warnY - 12, 116, 17);
+          ctx.fillStyle = "#ff3624"; ctx.fillText("ОТКАЗ СТАБ ЦГВ", cx, warnY);
+          warnY += 20;
+        } else if (st.msgTimer > 0 && st.msg) {
+          const mw = Math.min(W * 0.56, Math.max(100, st.msg.length * 7.2 + 14));
+          ctx.fillStyle = "rgba(4,6,10,0.88)"; ctx.fillRect(cx - mw / 2, warnY - 12, mw, 17);
+          ctx.fillStyle = "#ffbe18"; ctx.fillText(st.msg, cx, warnY);
         }
 
-        if (fmt === 0 && stby && !isTest) {
-          ctx.textAlign = "center"; ctx.font = "bold 18px monospace"; ctx.fillStyle = "#ffbe18";
-          ctx.fillText("РЛС: STBY", cx, cy - R * 0.45);
+        // Поз. 15: компактні теги активних шарів зліва та TILT справа під кінцями дуги
+        const tags = [];
+        if (effTaws) tags.push("TAWS");
+        if (rdrOff) tags.push("РЛС ВЫКЛ");
+        else if (stby) tags.push("STBY");
+        else { if (effWxr) tags.push("WXR"); if (effMap) tags.push("MAP"); }
+        if (effTrfc) tags.push("TRFC");
+        if (st.freeze) tags.push("СТОП");
+        ctx.textAlign = "left"; ctx.fillStyle = "#20ebff"; ctx.font = "bold 11px monospace";
+        ctx.fillText(tags.join(" "), 10, 94);
+        if (fmt === 0) {
+          ctx.textAlign = "right"; ctx.fillStyle = whiteC;
+          ctx.fillText(`TILT ${st.tiltDeg >= 0 ? "+" : ""}${st.tiltDeg.toFixed(1)}°`, W - 10, 98);
         }
 
-        // 7. Нижня телеметрія (Фото 1, 3, 5 — без жодного накладання!)
-        if (isTest) {
-          const rem = Math.max(0, Math.ceil(10 - st.testTimer));
-          ctx.textAlign = "left"; ctx.font = "bold 13px monospace";
-          ctx.fillStyle = "#ffbe18"; ctx.fillText(`TEST-WX / TAWS / TCAS (${rem}s)`, 18, H - 78);
-          ctx.textAlign = "right"; ctx.fillText("TAWS: INHIB (TEST)", W - 16, H - 78);
-          ctx.textAlign = "left"; ctx.fillStyle = "#22e050"; ctx.fillText("TRANS1   ECN   TCAS OK", 18, H - 56);
-          ctx.textAlign = "right"; ctx.fillStyle = "#ffbe18"; ctx.fillText("TRFC: INHIB (TEST)", W - 16, H - 56);
-          ctx.textAlign = "left";
-          ctx.fillStyle = whiteC; ctx.fillText(`TILT ${st.tiltDeg >= 0 ? "+" : ""}${st.tiltDeg.toFixed(1)}°   GAIN ${st.gainAuto ? "AUTO" : "MAN"}`, 18, H - 36);
-          ctx.fillStyle = stabOk ? "#22e050" : "#ff3624";
-          ctx.fillText(`STAB CGV-10P: ${stabOk ? "NORM" : "FAIL"}`, 18, H - 16);
-        } else {
-          const dk = st.unitsNm ? (1 / 1.852) : 1.0;
-          const du = st.unitsNm ? "nm" : "km";
-          const su = st.unitsNm ? "kt" : "km/h";
-          const ak = st.unitsNm ? 3.28084 : 1.0;
-          const au = st.unitsNm ? "ft" : "m";
+        // 7. НИЖНЯ ПАНЕЛЬ РЛЕ КСЭИС-76 (позиції 16..28)
+        const dk = st.unitsNm ? (1 / 1.852) : 1.0;
+        const du = st.unitsNm ? "nm" : "км";
+        const su = st.unitsNm ? "kt" : "км/ч";
+        const ak = st.unitsNm ? 3.28084 : 1.0;
+        const au = st.unitsNm ? "ft" : "м";
 
-          // Зліва внизу: T / dISA + TAWS
-          const isaC = Math.round(15 - 0.0065 * Math.min(11000, st.altM));
-          ctx.textAlign = "left"; ctx.font = "bold 12px monospace"; ctx.fillStyle = whiteC;
-          ctx.fillText(`T   ${st.oatC >= 0 ? "+" : ""}${st.oatC}°C`, 16, H - 34);
-          ctx.fillText(`dISA ${(st.oatC - isaC) >= 0 ? "+" : ""}${st.oatC - isaC}°C`, 16, H - 14);
+        // Вертикальний профіль рельєфу TAWS (VSD) при циклічному натисканні TAWS -> VSD
+        if (isSector && st.showTaws && st.showVsd) {
+          ctx.strokeStyle = whiteC; ctx.lineWidth = 1.2; ctx.setLineDash([4, 3]);
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, cy - R); ctx.stroke();
+          ctx.setLineDash([]);
 
-          if (st.showTaws) {
-            if (st.tawsInhib) {
-              ctx.fillStyle = "#ffbe18"; ctx.fillText("TAWS INHIB", 16, H - 54);
-            } else {
-              ctx.fillStyle = st.tawsWarn === 2 ? "#ff3624" : (st.tawsWarn === 1 ? "#ffbe18" : "#22e050");
-              ctx.fillText(`${st.unitsNm ? "TAWS22" : "TAWS40"} ${st.maxTerrM > 0 ? Math.round(st.maxTerrM*ak)+" "+au : "---"}`, 16, H - 54);
-              if (st.tawsWarn === 2) {
-                ctx.textAlign = "center"; ctx.font = "bold 16px monospace"; ctx.fillStyle = "#ff3624";
-                ctx.fillText("TERRAIN AHEAD", cx, H - 96);
-              }
+          const px0 = 62, py0 = H - 134, pw = W - 76, ph = 120;
+          const midY = py0 + ph * 0.5, spanM = 1800;
+          ctx.fillStyle = "#020304"; ctx.fillRect(px0, py0, pw, ph);
+
+          const bins = 64, bw = pw / bins;
+          const radT = st.trkDeg * Math.PI / 180;
+          const sb = Math.sin(radT), cb = Math.cos(radT);
+          let hMax = -9999, hMin = 9999;
+          const yOf = (m) => py0 + ph - ((Math.max(-spanM, Math.min(spanM, m)) + spanM) / (2 * spanM)) * ph;
+          const yG0 = yOf(-600), yY0 = yOf(-300), yR0 = yOf(-30), yBot = py0 + ph;
+
+          for (let i = 0; i < bins; i++) {
+            const rKm = ((i + 0.5) / bins) * sc;
+            const elev = sampleTerrainM(rKm * cb, rKm * sb);
+            if (elev > hMax) hMax = elev;
+            if (elev < hMin) hMin = elev;
+            const dh = elev - st.altM;
+            const yTop = yOf(dh);
+            const bx = px0 + i * bw;
+            if (yTop < yBot) {
+              ctx.fillStyle = "rgba(36,46,56,0.92)";
+              ctx.fillRect(bx, Math.max(yTop, yG0), bw + 0.6, yBot - Math.max(yTop, yG0));
+            }
+            if (yTop < yG0) {
+              ctx.fillStyle = `rgba(${Math.round(32*brt)},${Math.round(205*brt)},${Math.round(64*brt)},0.92)`;
+              ctx.fillRect(bx, Math.max(yTop, yY0), bw + 0.6, yG0 - Math.max(yTop, yY0));
+            }
+            if (yTop < yY0) {
+              ctx.fillStyle = `rgba(${Math.round(245*brt)},${Math.round(176*brt)},${Math.round(24*brt)},0.95)`;
+              ctx.fillRect(bx, Math.max(yTop, yR0), bw + 0.6, yY0 - Math.max(yTop, yR0));
+            }
+            if (yTop < yR0) {
+              ctx.fillStyle = `rgba(${Math.round(245*brt)},${Math.round(46*brt)},${Math.round(22*brt)},0.98)`;
+              ctx.fillRect(bx, yTop, bw + 0.6, yR0 - yTop);
             }
           }
 
-          if (effTrfc) {
-            ctx.textAlign = "center"; ctx.font = "bold 14px monospace"; ctx.fillStyle = "#ffbe18";
-            ctx.fillText("TRAFFIC TA", cx, H - 74);
+          ctx.strokeStyle = blueC; ctx.lineWidth = 1.2; ctx.strokeRect(px0, py0, pw, ph);
+          ctx.strokeStyle = blueDim; ctx.lineWidth = 1.0;
+          for (let i = 1; i <= 3; i++) {
+            const vx = px0 + pw * (i * 0.25), hy = py0 + ph * (i * 0.25);
+            ctx.beginPath(); ctx.moveTo(vx, py0); ctx.lineTo(vx, py0 + ph); ctx.moveTo(px0, hy); ctx.lineTo(px0 + pw, hy); ctx.stroke();
           }
+          const gsMs = Math.max(35, st.gsKmh / 3.6);
+          const endDh = st.vsMs * ((sc * 1000) / gsMs);
+          ctx.strokeStyle = "#20ebff"; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(px0, midY); ctx.lineTo(px0 + pw, yOf(endDh)); ctx.stroke();
 
-          // По центру внизу: CDI шкала бічного відхилення + T / S (Фото 1, 3, 5)
-          const ap = ROUTE[ACTIVE_WPT];
-          const dKm = Math.hypot(ap.n, ap.e);
-          const mins = Math.round((dKm / st.gsKmh) * 60);
-          ctx.textAlign = "center"; ctx.font = "bold 12px monospace"; ctx.fillStyle = whiteC;
-          ctx.fillText(`T 00:${String(mins).padStart(2,"0")}  S ${(dKm*dk).toFixed(1)}${du}`, cx, H - 52);
+          const stepU = st.unitsNm ? 3000 : 900;
+          ctx.textAlign = "right"; ctx.font = "bold 10px monospace"; ctx.fillStyle = whiteC;
+          ctx.fillText(`+${stepU * 2}`, px0 - 6, py0 + 8);
+          ctx.fillText(`+${stepU}`,     px0 - 6, py0 + ph * 0.25 + 3);
+          ctx.fillText(`-${stepU}`,     px0 - 6, py0 + ph * 0.75 + 3);
+          ctx.fillText(`-${stepU * 2}`, px0 - 6, py0 + ph - 1);
 
-          const cw = 116, ch = 14, cx0 = cx - cw / 2, cy0 = H - 42;
-          ctx.strokeStyle = whiteC; ctx.lineWidth = 1.2; ctx.strokeRect(cx0, cy0, cw, ch);
-          for (let di = -2; di <= 2; di++) {
-            const dxp = cx + di * (cw * 0.20);
-            if (di === 0) { ctx.beginPath(); ctx.moveTo(dxp, cy0); ctx.lineTo(dxp, cy0 + ch); ctx.stroke(); }
-            else { ctx.fillStyle = whiteC; ctx.beginPath(); ctx.arc(dxp, cy0 + ch / 2, 1.8, 0, Math.PI * 2); ctx.fill(); }
+          ctx.fillStyle = "#020304"; ctx.fillRect(8, midY - 8, 44, 16);
+          ctx.strokeStyle = whiteC; ctx.lineWidth = 1.2; ctx.strokeRect(8, midY - 8, 44, 16);
+          ctx.textAlign = "center"; ctx.fillStyle = whiteC; ctx.fillText(String(Math.round(st.altM * ak)), 30, midY + 4);
+          ctx.beginPath(); ctx.moveTo(px0 - 1, midY); ctx.lineTo(px0 - 8, midY - 4); ctx.lineTo(px0 - 8, midY + 4); ctx.closePath(); ctx.fill();
+
+          ctx.textAlign = "left"; ctx.font = "bold 11px monospace";
+          ctx.fillStyle = whiteC;    ctx.fillText(`Hmax ${Math.round(hMax * ak)} ${au}`, 10, py0 - 20);
+          ctx.fillStyle = "#8ea3aa"; ctx.fillText(`Hmin ${Math.round(hMin * ak)} ${au}`, 10, py0 - 6);
+          ctx.textAlign = "right"; ctx.fillStyle = whiteC;
+          ctx.fillText(`W ${Math.round(st.gsKmh * dk)} ${su}`, W - 10, py0 - 10);
+
+          if (!st.tawsInhib) {
+            if (st.tawsWarn === 2) {
+              ctx.fillStyle = "rgba(88,10,10,0.92)"; ctx.fillRect(cx - 72, py0 - 24, 144, 19);
+              ctx.textAlign = "center"; ctx.font = "bold 14px monospace"; ctx.fillStyle = "#ff3624";
+              ctx.fillText("TERRAIN AHEAD", cx, py0 - 10);
+            } else if (st.tawsWarn === 1) {
+              ctx.fillStyle = "rgba(78,52,6,0.92)"; ctx.fillRect(cx - 78, py0 - 24, 156, 18);
+              ctx.textAlign = "center"; ctx.font = "bold 13px monospace"; ctx.fillStyle = "#ffbe18";
+              ctx.fillText("CAUTION TERRAIN", cx, py0 - 11);
+            }
           }
-          const zDisp = st.zDevKm * dk, zLim = st.unitsNm ? 2.0 : 4.0;
-          const ptrX = cx + Math.max(-1, Math.min(1, zDisp / zLim)) * (cw * 0.45);
-          ctx.strokeStyle = "#eb2ceb"; ctx.lineWidth = 2.6;
-          ctx.beginPath(); ctx.moveTo(ptrX, cy0 + 1); ctx.lineTo(ptrX, cy0 + ch - 1); ctx.stroke();
-          ctx.fillStyle = "#ffbe18"; ctx.font = "bold 11px monospace";
-          ctx.fillText(`${zDisp >= 0 ? "+" : ""}${zDisp.toFixed(1)} ${du}`, cx, H - 12);
-
-          // Справа внизу: IAS / TAS / GS (Фото 3 і 5)
-          ctx.textAlign = "right"; ctx.font = "bold 12px monospace"; ctx.fillStyle = whiteC;
-          ctx.fillText(`IAS ${Math.round(st.unitsNm ? st.iasKt : st.iasKt * 1.852)}${su}`, W - 16, H - 54);
-          ctx.fillText(`TAS ${Math.round(st.tasKmh * dk)}${su}`, W - 16, H - 34);
-          ctx.fillText(`GS  ${Math.round(st.gsKmh * dk)}${su}`, W - 16, H - 14);
+          ctx.restore();
+          return;
         }
+
+        // Поз. 25..28 (зліва над лінією літака): активний ППМ/ВПП, АЗМ, Д, TAWS
+        const lbY = Math.round(H * 0.745);
+        ctx.textAlign = "left"; ctx.font = "bold 12px monospace";
+        ctx.fillStyle = "#20ebff"; ctx.fillText(legS, 10, lbY - 38);
+        ctx.fillStyle = whiteC;    ctx.fillText(`АЗМ ${String(deg360(apBrgDeg)).padStart(3, "0")}°`, 10, lbY - 20);
+        ctx.fillText(`Д ${(apDistKm * dk).toFixed(1)} ${du}`, 10, lbY - 2);
+        if (st.showTaws) {
+          if (st.tawsInhib) { ctx.fillStyle = "#ffbe18"; ctx.fillText("TAWS INHIB", 10, lbY + 16); }
+          else {
+            ctx.fillStyle = st.tawsWarn === 2 ? "#ff3624" : (st.tawsWarn === 1 ? "#ffbe18" : "#22e050");
+            ctx.fillText(`${st.unitsNm ? "TAWS22" : "TAWS40"} ${st.maxTerrM > 0 ? Math.round(st.maxTerrM*ak)+" "+au : "---"}`, 10, lbY + 16);
+          }
+        }
+
+        // Поз. 16 (справа біля лінії літака): W 760 км/ч
+        ctx.textAlign = "right"; ctx.fillStyle = whiteC;
+        ctx.fillText(`W ${Math.round(st.gsKmh * dk)} ${su}`, W - 10, lbY);
+
+        // Аварійні тривоги над центром CDI
+        if (st.showTaws && !st.tawsInhib) {
+          if (st.tawsWarn === 2) {
+            ctx.fillStyle = "rgba(88,10,10,0.92)"; ctx.fillRect(cx - 72, H - 106, 144, 20);
+            ctx.textAlign = "center"; ctx.font = "bold 15px monospace"; ctx.fillStyle = "#ff3624";
+            ctx.fillText("TERRAIN AHEAD", cx, H - 91);
+          } else if (st.tawsWarn === 1) {
+            ctx.fillStyle = "rgba(78,52,6,0.92)"; ctx.fillRect(cx - 78, H - 106, 156, 19);
+            ctx.textAlign = "center"; ctx.font = "bold 13px monospace"; ctx.fillStyle = "#ffbe18";
+            ctx.fillText("CAUTION TERRAIN", cx, H - 92);
+          }
+        }
+        if (effTrfc) {
+          ctx.textAlign = "center"; ctx.font = "bold 13px monospace"; ctx.fillStyle = "#ffbe18";
+          ctx.fillText("TRAFFIC TA", cx, H - 72);
+        }
+
+        // Поз. 19..23 (по центру внизу): T 00:06:08, S 77.8 км, 2σ зд, шкала ЛБУ (CDI), +0.40 км
+        const totSec = Math.round((apDistKm / st.gsKmh) * 3600);
+        const hh = String(Math.floor(totSec / 3600)).padStart(2, "0");
+        const mm = String(Math.floor((totSec % 3600) / 60)).padStart(2, "0");
+        const ss = String(totSec % 60).padStart(2, "0");
+        ctx.font = "bold 12px monospace"; ctx.fillStyle = whiteC;
+        ctx.textAlign = "right"; ctx.fillText(`T ${hh}:${mm}:${ss}`, cx - 8, H - 50);
+        ctx.textAlign = "left";  ctx.fillText(`S ${(apDistKm * dk).toFixed(1)} ${du}`, cx + 8, H - 50);
+
+        const cw = 120, ch = 14, cx0 = cx - cw / 2, cy0 = H - 42;
+        ctx.textAlign = "right"; ctx.fillStyle = "#22e050"; ctx.font = "bold 11px monospace";
+        ctx.fillText("2σ зд", cx0 - 6, cy0 + 11);
+        ctx.strokeStyle = whiteC; ctx.lineWidth = 1.2; ctx.strokeRect(cx0, cy0, cw, ch);
+        for (let di = -2; di <= 2; di++) {
+          const dxp = cx + di * (cw * 0.20);
+          if (di === 0) { ctx.beginPath(); ctx.moveTo(dxp, cy0); ctx.lineTo(dxp, cy0 + ch); ctx.stroke(); }
+          else { ctx.fillStyle = whiteC; ctx.beginPath(); ctx.arc(dxp, cy0 + ch / 2, 1.8, 0, Math.PI * 2); ctx.fill(); }
+        }
+        const zDisp = st.zDevKm * dk, zLim = st.unitsNm ? 2.0 : 4.0;
+        const ptrX = cx + Math.max(-1, Math.min(1, zDisp / zLim)) * (cw * 0.44);
+        ctx.fillStyle = "#eb2ceb"; ctx.fillRect(ptrX - 4, cy0 + 2, 8, ch - 4);
+        ctx.textAlign = "center"; ctx.fillStyle = "#ffbe18"; ctx.font = "bold 11px monospace";
+        ctx.fillText(`${zDisp >= 0 ? "+" : ""}${zDisp.toFixed(2)} ${du}`, cx, H - 12);
+
+        // Поз. 17..18 (справа в самому низу): Δ СА над Тнв (1-в-1 зі схем РЛЕ!)
+        const isaC = Math.round(15 - 0.0065 * Math.min(11000, st.altM));
+        ctx.textAlign = "right"; ctx.font = "bold 12px monospace"; ctx.fillStyle = whiteC;
+        ctx.fillText(`Δ СА ${(st.oatC - isaC) >= 0 ? "+" : ""}${st.oatC - isaC}°C`, W - 10, H - 30);
+        ctx.fillText(`Тнв  ${st.oatC >= 0 ? "+" : ""}${st.oatC}°C`, W - 10, H - 12);
 
         ctx.restore();
       }
@@ -1370,9 +1696,10 @@
         setCls("btnTest", st.testMode, "warn-on");
         setCls("btnF1", st.showF1); setCls("btnF2", st.showF2);
         setCls("btnTaws", st.showTaws); setCls("btnTabl", st.showTabl);
+        document.getElementById("btnTaws").textContent = (st.showTaws && st.showVsd) ? "VSD" : "TAWS";
         setCls("btnPln", st.dispFmt === 2); setCls("btnWxr", st.showWxr);
-        setCls("btnNav", st.dispFmt === 1); setCls("btnCdu", st.showCdu);
-        document.getElementById("btnNav").textContent = st.dispFmt === 1 ? "ARC" : "N";
+        setCls("btnNav", st.dispFmt === 1 || st.dispFmt === 3); setCls("btnCdu", st.showCdu);
+        document.getElementById("btnNav").textContent = st.dispFmt === 0 ? "ARC" : (st.dispFmt === 3 ? "EXP" : (st.dispFmt === 1 ? "NAV" : "PLN"));
 
         // Пульт РЛС (Фото 6)
         setCls("pPwr", st.power, "on-grn");
@@ -1384,6 +1711,9 @@
         setCls("pNm", st.unitsNm, "on-yel");
         setCls("pPltNav", st.pltNav, "on-yel");
         setCls("pAzmDa", st.azmDa, "on-grn");
+        setCls("preSpsFail", st.spsFail, "warn-on");
+        setCls("preStabOff", !st.stab, "warn-on");
+        setCls("preTrfcTog", st.showTrfc, "active");
 
         const knobM = (st.mode === 0) ? st.lastOnMode : st.mode;
         document.getElementById("knobModePtr").style.transform = `rotate(${KNOB_ANGLES[knobM] !== undefined ? KNOB_ANGLES[knobM] : 21}deg)`;
@@ -1414,7 +1744,13 @@
       document.getElementById("btnRngDn").addEventListener("click", () => { st.rangeIdx = Math.max(0, st.rangeIdx - 1); syncUI(); });
       document.getElementById("btnF1").addEventListener("click", () => { st.showF1 = !st.showF1; syncUI(); });
       document.getElementById("btnF2").addEventListener("click", () => { st.showF2 = !st.showF2; syncUI(); });
-      document.getElementById("btnTaws").addEventListener("click", () => { exitTest(); st.showTabl = false; st.showTaws = !st.showTaws; syncUI(); });
+      document.getElementById("btnTaws").addEventListener("click", () => {
+        exitTest(); st.showTabl = false;
+        if (!st.showTaws) { st.showTaws = true; st.showVsd = false; }
+        else if (!st.showVsd) { st.showVsd = true; }
+        else { st.showTaws = false; st.showVsd = false; }
+        syncUI();
+      });
       document.getElementById("btnTabl").addEventListener("click", () => { exitTest(); st.showTabl = !st.showTabl; syncUI(); });
       document.getElementById("btnInfUp").addEventListener("click", () => {
         if (st.showTabl) st.tablPage = (st.tablPage + 1) % 3;
@@ -1428,7 +1764,7 @@
       });
       document.getElementById("btnPln").addEventListener("click", () => { st.showTabl = false; exitTest(); st.dispFmt = (st.dispFmt === 2) ? 0 : 2; syncUI(); });
       document.getElementById("btnWxr").addEventListener("click", () => { exitTest(); st.showTabl = false; st.showWxr = !st.showWxr; syncUI(); });
-      document.getElementById("btnNav").addEventListener("click", () => { st.showTabl = false; exitTest(); st.dispFmt = (st.dispFmt === 0) ? 1 : 0; syncUI(); });
+      document.getElementById("btnNav").addEventListener("click", () => { st.showTabl = false; exitTest(); st.dispFmt = (st.dispFmt === 0) ? 3 : ((st.dispFmt === 3) ? 1 : ((st.dispFmt === 1) ? 0 : 3)); syncUI(); });
       document.getElementById("btnCdu").addEventListener("click", () => { st.showCdu = !st.showCdu; syncUI(); });
       document.getElementById("btnTest").addEventListener("click", () => {
         st.showTabl = false;
@@ -1513,7 +1849,7 @@
       // Пресети
       document.getElementById("preTaws").addEventListener("click", () => {
         st.power = true; st.showTabl = false; st.dispFmt = 0; st.rangeIdx = 2; st.altM = 1400;
-        st.showCdu = false; st.showF1 = false; st.showTrfc = false; setMode(5);
+        st.showCdu = false; st.showF1 = false; st.showTrfc = false; st.showTaws = true; st.showVsd = true; setMode(5);
         document.getElementById("slAlt").value = 1400; document.getElementById("valAlt").textContent = "1400 м";
       });
       document.getElementById("preWxr").addEventListener("click", () => {
@@ -1522,19 +1858,33 @@
         document.getElementById("slAlt").value = 5200; document.getElementById("valAlt").textContent = "5200 м";
       });
       document.getElementById("preTest").addEventListener("click", () => {
-        st.power = true; st.showTabl = false; st.dispFmt = 0; setMode(2);
+        st.power = true; st.showTabl = false; st.dispFmt = 0; st.rangeIdx = 0; st.tiltDeg = 5.0; setMode(2);
       });
       document.getElementById("prePln").addEventListener("click", () => {
         st.power = true; st.showTabl = false; exitTest(); st.dispFmt = 2; st.rangeIdx = 3;
         st.showCdu = true; st.showF1 = true; st.showTrfc = true; syncUI();
       });
-      document.getElementById("preTrfc").addEventListener("click", () => {
-        st.power = true; st.showTabl = false; st.dispFmt = 0; st.rangeIdx = 2;
-        st.showTaws = false; st.showCdu = true; st.showF1 = true; setMode(6);
+      document.getElementById("preExp").addEventListener("click", () => {
+        st.power = true; st.showTabl = false; exitTest(); st.dispFmt = 3; st.rangeIdx = 3;
+        st.showCdu = true; st.showF1 = true; st.showTrfc = true; syncUI();
       });
       document.getElementById("preInhib").addEventListener("click", () => {
         st.power = true; st.showTabl = false; st.dispFmt = 0; st.altM = 80; st.showTaws = true;
         document.getElementById("slAlt").value = 80; document.getElementById("valAlt").textContent = "80 м";
+        syncUI();
+      });
+      document.getElementById("preSpsFail").addEventListener("click", () => {
+        st.spsFail = !st.spsFail;
+        if (st.spsFail) st.showTrfc = true;
+        syncUI();
+      });
+      document.getElementById("preStabOff").addEventListener("click", () => {
+        st.stab = !st.stab;
+        syncUI();
+      });
+      document.getElementById("preTrfcTog").addEventListener("click", () => {
+        st.showTrfc = !st.showTrfc;
+        if (!st.showTrfc) st.spsFail = false;
         syncUI();
       });
 
