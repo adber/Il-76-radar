@@ -1,1 +1,1573 @@
 
+```html
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Іл-76 ПС-90 :: МФІ Штурмана (v2.9) + Пульт РЛС (v1.5)</title>
+  <style>
+    :root {
+      --bg: #0b1317;
+      --bezel: #277682;
+      --bezel-hi: #3a96a4;
+      --bezel-dk: #14434b;
+      --panel: #2c6d78;
+      --panel-dk: #184249;
+      --btn-bg: #171b1e;
+      --btn-border: #4b575c;
+      --cap-off: #697072;
+      --cap-on: #dce038;
+      --cap-grn: #2ad15e;
+      --text: #eef6f8;
+      --muted: #9eb7be;
+      --amber: #ffbe18;
+      --cyan: #20ebff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 12px;
+      background: radial-gradient(circle at top, #13232b 0%, #091014 100%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Ubuntu", sans-serif;
+      min-height: 100vh;
+    }
+
+    .app-wrap {
+      max-width: 1060px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: rgba(20, 44, 52, 0.78);
+      border: 1px solid rgba(58, 150, 164, 0.35);
+      border-radius: 10px;
+    }
+
+    .topbar h1 { margin: 0; font-size: 15px; letter-spacing: 0.3px; }
+
+    .badge {
+      font-size: 12px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(32, 235, 255, 0.14);
+      border: 1px solid rgba(32, 235, 255, 0.4);
+      color: var(--cyan);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .cockpit-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (min-width: 880px) {
+      .cockpit-grid {
+        grid-template-columns: minmax(0, 1.32fr) minmax(320px, 0.88fr);
+      }
+    }
+
+    /* Корпус МФІ */
+    .mfd-unit {
+      position: relative;
+      background: linear-gradient(155deg, var(--bezel-hi) 0%, var(--bezel) 28%, #1e626d 100%);
+      border: 2px solid var(--bezel-dk);
+      border-radius: 14px;
+      padding: 12px 8px 14px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .screw {
+      position: absolute;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #a2aeb2, #535e63);
+      border: 1px solid #263136;
+    }
+    .screw::after {
+      content: "";
+      position: absolute;
+      left: 2px; top: 5px;
+      width: 7px; height: 2px;
+      background: #232a2d;
+      transform: rotate(-28deg);
+    }
+    .s-tl { top: 8px; left: 8px; }
+    .s-tr { top: 8px; right: 8px; }
+    .s-bl { bottom: 8px; left: 8px; }
+    .s-br { bottom: 8px; right: 8px; }
+
+    .mfd-top-row { display: flex; justify-content: center; margin-bottom: 8px; }
+
+    .mfd-middle {
+      display: grid;
+      grid-template-columns: 52px minmax(0, 1fr) 52px;
+      gap: 7px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 440px) {
+      .mfd-middle { grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 5px; }
+    }
+
+    .bezel-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 0;
+    }
+
+    .rocker {
+      display: flex;
+      flex-direction: column;
+      background: #0e1113;
+      border: 1px solid #485459;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .rocker button { border: none; border-radius: 0; padding: 6px 2px; font-size: 11px; min-height: 28px; }
+    .rocker .rocker-lbl {
+      text-align: center; font-size: 10px; font-weight: 700; color: #d6e4e8;
+      background: #14191c; padding: 2px 0; border-top: 1px solid #293236; border-bottom: 1px solid #293236;
+    }
+
+    .b-btn {
+      appearance: none;
+      background: linear-gradient(180deg, #252b30 0%, #14181b 100%);
+      color: #f0f6f8;
+      border: 1px solid var(--btn-border);
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 11px;
+      padding: 9px 3px;
+      min-height: 38px;
+      cursor: pointer;
+      transition: transform 0.06s ease, border-color 0.15s ease, background 0.15s ease;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+      user-select: none;
+    }
+    .b-btn:active { transform: scale(0.96); }
+    .b-btn.active {
+      background: linear-gradient(180deg, #1d693f 0%, #124227 100%);
+      border-color: #25d366;
+      color: #e9fff1;
+    }
+    .b-btn.warn-on {
+      background: linear-gradient(180deg, #8b5a0c 0%, #5a3806 100%);
+      border-color: var(--amber);
+      color: #fff6dc;
+    }
+    .b-btn.test-btn { min-width: 72px; min-height: 30px; padding: 5px 14px; }
+
+    .screen-recess {
+      background: #060809;
+      border: 4px solid var(--bezel-dk);
+      border-radius: 6px;
+      padding: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    canvas#mfdCanvas { width: 100%; height: auto; display: block; border-radius: 3px; background: #020304; }
+
+    .mfd-bottom-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 8px;
+      padding-right: 46px;
+    }
+    .brt-group {
+      display: inline-flex; align-items: center; background: #101417;
+      border: 1px solid #49565c; border-radius: 6px; overflow: hidden;
+    }
+    .brt-group button { border: none; border-radius: 0; min-height: 30px; padding: 4px 10px; font-size: 11px; }
+    .brt-group span { font-size: 11px; font-weight: 700; color: #dce8ec; padding: 0 6px; }
+
+    /* Права колонка: автентичний пульт РЛС (Фото 6) + Симулятор */
+    .side-stack { display: flex; flex-direction: column; gap: 12px; }
+
+    .radar-panel {
+      position: relative;
+      background: linear-gradient(160deg, #3c8692 0%, var(--panel) 32%, #205761 100%);
+      border: 2px solid var(--panel-dk);
+      border-radius: 12px;
+      padding: 14px 14px 12px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+
+    .panel-header {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.7px;
+      color: #e6f6f9;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+
+    .rp-row {
+      display: grid;
+      grid-template-columns: 1.15fr 1.85fr;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    /* Галетник режимів (STBY/TEST/MAP/WX/TERR/TRFC) */
+    .rotary-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .rotary-labels {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px;
+      font-size: 9px;
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .rotary-labels span {
+      padding: 1px 3px;
+      border-radius: 3px;
+      color: #d8eef2;
+      cursor: pointer;
+    }
+    .rotary-labels span.sel { background: rgba(220, 224, 56, 0.22); color: #f6fa68; }
+
+    .knob-btn {
+      position: relative;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #3a4044, #141719);
+      border: 3px solid #101416;
+      cursor: pointer;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.55);
+    }
+    .knob-btn.metal {
+      background: radial-gradient(circle at 35% 30%, #c6ced0, #6a7276);
+    }
+    .knob-ptr {
+      position: absolute;
+      left: 50%;
+      top: 4px;
+      width: 3px;
+      height: 19px;
+      background: #ffffff;
+      border-radius: 2px;
+      transform-origin: 50% 18px;
+      margin-left: -1.5px;
+      transition: transform 0.12s ease;
+    }
+
+    .sq-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+    .sq-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+    .sq-lbl {
+      font-size: 10px;
+      font-weight: 700;
+      color: #eef8fa;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+    }
+    .sq-cap {
+      width: 100%;
+      max-width: 48px;
+      height: 36px;
+      border-radius: 5px;
+      border: 2px solid #1c2224;
+      background: linear-gradient(180deg, #868e91 0%, #5b6265 100%);
+      color: #101517;
+      font-size: 10px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.35), 0 2px 4px rgba(0, 0, 0, 0.45);
+    }
+    .sq-cap:active { transform: scale(0.95); }
+    .sq-cap.on-grn {
+      background: linear-gradient(180deg, #47f07c 0%, #1da649 100%);
+      box-shadow: 0 0 10px rgba(42, 209, 94, 0.55), inset 0 1px 2px rgba(255, 255, 255, 0.5);
+    }
+    .sq-cap.on-yel {
+      background: linear-gradient(180deg, #f4f75e 0%, #b8bd1e 100%);
+      box-shadow: 0 0 10px rgba(220, 224, 56, 0.65), inset 0 1px 2px rgba(255, 255, 255, 0.6);
+    }
+
+    .bottom-controls {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      align-items: center;
+      padding-top: 6px;
+      border-top: 1px solid rgba(16, 48, 54, 0.55);
+    }
+
+    .toggle-sw {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+    }
+    .toggle-body {
+      width: 24px;
+      height: 38px;
+      border-radius: 12px;
+      background: #141a1d;
+      border: 2px solid #49575c;
+      position: relative;
+      display: flex;
+      justify-content: center;
+    }
+    .toggle-bat {
+      width: 12px;
+      height: 20px;
+      border-radius: 6px;
+      background: linear-gradient(180deg, #e8eef0 0%, #8e989c 100%);
+      position: absolute;
+      top: 2px;
+      transition: top 0.12s ease;
+    }
+    .toggle-sw.off .toggle-bat { top: 13px; }
+
+    .led-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #42221a;
+      border: 1px solid #181c1e;
+      margin-left: 4px;
+    }
+    .led-dot.lit { background: #ff6a18; box-shadow: 0 0 7px #ff6a18; }
+
+    .panel-foot {
+      text-align: center;
+      font-size: 10px;
+      color: #d4edf2;
+      margin-top: 8px;
+      opacity: 0.9;
+    }
+
+    /* Симулятор */
+    .sim-card {
+      background: linear-gradient(170deg, #16242b 0%, #0f191e 100%);
+      border: 1px solid rgba(58, 150, 164, 0.35);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .card-title {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      color: #dceff3;
+      text-transform: uppercase;
+      margin: 0 0 10px;
+    }
+    .slider-group { margin-bottom: 9px; }
+    .slider-head {
+      display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 3px; color: var(--muted);
+    }
+    .slider-head strong { color: var(--text); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    input[type="range"] { width: 100%; accent-color: #20ebff; cursor: pointer; }
+
+    .preset-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .preset-row .b-btn { min-height: 32px; padding: 5px 4px; font-size: 11px; }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+    <div class="topbar">
+      <h1>Іл-76 ПС-90 :: МФІ v2.9 + Пульт РЛС v1.5</h1>
+      <span class="badge" id="statusBadge">R75 km • WX • ARINC-429</span>
+    </div>
+
+    <div class="cockpit-grid">
+      <!-- МФІ в бірюзовій рамці -->
+      <div class="mfd-unit">
+        <div class="screw s-tl"></div><div class="screw s-tr"></div>
+        <div class="screw s-bl"></div><div class="screw s-br"></div>
+
+        <div class="mfd-top-row">
+          <button class="b-btn test-btn" id="btnTest" type="button">TEST</button>
+        </div>
+
+        <div class="mfd-middle">
+          <div class="bezel-col">
+            <div class="rocker">
+              <button class="b-btn" id="btnRngUp" type="button" aria-label="Масштаб плюс">▲</button>
+              <div class="rocker-lbl">RNG</div>
+              <button class="b-btn" id="btnRngDn" type="button" aria-label="Масштаб мінус">▼</button>
+            </div>
+            <button class="b-btn active" id="btnF1" type="button">F1</button>
+            <button class="b-btn" id="btnF2" type="button">F2</button>
+            <button class="b-btn active" id="btnTaws" type="button">TAWS</button>
+            <button class="b-btn" id="btnTabl" type="button">TABL</button>
+          </div>
+
+          <div class="screen-recess">
+            <canvas id="mfdCanvas" width="520" height="640"></canvas>
+          </div>
+
+          <div class="bezel-col">
+            <div class="rocker">
+              <button class="b-btn" id="btnInfUp" type="button" aria-label="Нахил вгору">▲</button>
+              <div class="rocker-lbl">INF</div>
+              <button class="b-btn" id="btnInfDn" type="button" aria-label="Нахил вниз">▼</button>
+            </div>
+            <button class="b-btn" id="btnPln" type="button">PLN</button>
+            <button class="b-btn active" id="btnWxr" type="button">WXR</button>
+            <button class="b-btn" id="btnNav" type="button">N</button>
+            <button class="b-btn active" id="btnCdu" type="button">CDU</button>
+          </div>
+        </div>
+
+        <div class="mfd-bottom-row">
+          <div class="brt-group">
+            <button class="b-btn" id="btnBrtDn" type="button" aria-label="Яскравість мінус">◄</button>
+            <span>BRT</span>
+            <button class="b-btn" id="btnBrtUp" type="button" aria-label="Яскравість плюс">►</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Права колонка: Пульт РЛС (1:1 за Фото 6) + Симулятор -->
+      <div class="side-stack">
+        <div class="radar-panel">
+          <div class="screw s-tl"></div><div class="screw s-tr"></div>
+          <div class="screw s-bl"></div><div class="screw s-br"></div>
+          <div class="panel-header">Пульт керування РЛС (ps90_radar_panel.lua)</div>
+
+          <!-- Ряд 1: Галетник режимів + PWR / STOP / RSRV -->
+          <div class="rp-row">
+            <div class="rotary-wrap">
+              <div class="rotary-labels" id="modeLabels">
+                <span data-m="1">STBY</span>
+                <span data-m="2">TEST</span>
+                <span data-m="3">MAP</span>
+                <span data-m="4" class="sel">WX</span>
+                <span data-m="5">TERR</span>
+                <span data-m="6">TRFC</span>
+              </div>
+              <button class="knob-btn" id="knobMode" type="button" aria-label="Режим РЛС">
+                <div class="knob-ptr" id="knobModePtr"></div>
+              </button>
+            </div>
+
+            <div class="sq-grid-3">
+              <div class="sq-item">
+                <span class="sq-lbl">PWR</span>
+                <button class="sq-cap on-grn" id="pPwr" type="button"></button>
+              </div>
+              <div class="sq-item">
+                <span class="sq-lbl">STOP</span>
+                <button class="sq-cap" id="pStop" type="button"></button>
+              </div>
+              <div class="sq-item">
+                <span class="sq-lbl">RSRV</span>
+                <button class="sq-cap" id="pRsrv" type="button"></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ряд 2: AUG + FMU / EXEC / N M -->
+          <div class="rp-row">
+            <div class="sq-item">
+              <span class="sq-lbl">AUG</span>
+              <button class="sq-cap on-grn" id="pAug" type="button"></button>
+            </div>
+            <div class="sq-grid-3">
+              <div class="sq-item">
+                <span class="sq-lbl">FMU</span>
+                <button class="sq-cap" id="pFmu" type="button"></button>
+              </div>
+              <div class="sq-item">
+                <span class="sq-lbl">EXEC</span>
+                <button class="sq-cap" id="pExec" type="button"></button>
+              </div>
+              <div class="sq-item">
+                <span class="sq-lbl">N M</span>
+                <button class="sq-cap" id="pNm" type="button"></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ряд 3: PLT/NAV + AZM/DA / TILT+ / TILT- -->
+          <div class="rp-row">
+            <div class="sq-item">
+              <span class="sq-lbl">PLT/NAV</span>
+              <button class="sq-cap" id="pPltNav" type="button"></button>
+            </div>
+            <div class="sq-grid-3">
+              <div class="sq-item">
+                <span class="sq-lbl">AZM/DA</span>
+                <button class="sq-cap" id="pAzmDa" type="button"></button>
+              </div>
+              <div class="sq-item">
+                <span class="sq-lbl">TILT+<span class="led-dot" id="ledTilt"></span></span>
+                <button class="sq-cap" id="pTiltUp" type="button">▲</button>
+              </div>
+              <div class="sq-item">
+                <span class="sq-lbl">TILT-</span>
+                <button class="sq-cap" id="pTiltDn" type="button">▼</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Нижній ряд: тумблер RDR/OFF + ручка GAIN + RNG + ручка CRS -->
+          <div class="bottom-controls">
+            <div class="toggle-sw" id="swRdr" role="button" tabindex="0" aria-label="Тумблер RDR OFF">
+              <span class="sq-lbl" id="lblRdrOn" style="color:#f6fa68;">RDR</span>
+              <div class="toggle-body"><div class="toggle-bat"></div></div>
+              <span class="sq-lbl" id="lblRdrOff">OFF</span>
+            </div>
+
+            <div class="rotary-wrap">
+              <span class="sq-lbl">GAIN<span class="led-dot" id="ledGain"></span></span>
+              <button class="knob-btn metal" id="knobGain" type="button" aria-label="Підсилення GAIN">
+                <div class="knob-ptr" id="knobGainPtr"></div>
+              </button>
+              <span class="sq-lbl" id="valGain">50%</span>
+            </div>
+
+            <div class="sq-item">
+              <span class="sq-lbl">RNG</span>
+              <div style="display:flex;flex-direction:column;gap:2px;">
+                <button class="sq-cap" id="pRngUp" type="button" style="height:19px;font-size:12px;line-height:1;" aria-label="Масштаб більше">+</button>
+                <button class="sq-cap" id="pRngDn" type="button" style="height:19px;font-size:12px;line-height:1;" aria-label="Масштаб менше">−</button>
+              </div>
+            </div>
+
+            <div class="rotary-wrap">
+              <span class="sq-lbl">CRS</span>
+              <button class="knob-btn metal" id="knobCrs" type="button" aria-label="Курс CRS">
+                <div class="knob-ptr" id="knobCrsPtr"></div>
+              </button>
+              <span class="sq-lbl" id="valCrs">045°</span>
+            </div>
+          </div>
+
+          <div class="panel-foot">PWR: живлення МФІ &nbsp;|&nbsp; RDR/OFF: передавач РЛС</div>
+        </div>
+
+        <!-- Симулятор польоту -->
+        <div class="sim-card">
+          <div class="card-title">Симулятор польоту (тест режимів v2.9)</div>
+
+          <div class="slider-group">
+            <div class="slider-head"><span>Висота (AGL / MSL) — TAWS & INHIB</span><strong id="valAlt">2400 м</strong></div>
+            <input type="range" id="slAlt" min="40" max="9000" step="20" value="2400" />
+          </div>
+          <div class="slider-group">
+            <div class="slider-head"><span>Вертикальна швидкість VS (траєкторний TAWS)</span><strong id="valVs">0.0 м/с</strong></div>
+            <input type="range" id="slVs" min="-15" max="15" step="0.5" value="0" />
+          </div>
+          <div class="slider-group">
+            <div class="slider-head"><span>Шляховий кут (TRK True)</span><strong id="valTrk">042°</strong></div>
+            <input type="range" id="slTrk" min="0" max="359" step="1" value="42" />
+          </div>
+          <div class="slider-group">
+            <div class="slider-head"><span>Крен (ЦГВ-10П ±40°) / Знос Z</span><strong id="valRoll">0°</strong></div>
+            <input type="range" id="slRoll" min="-50" max="50" step="1" value="0" />
+          </div>
+          <div class="slider-group">
+            <div class="slider-head"><span>Інтенсивність WXR</span><strong id="valWx">75%</strong></div>
+            <input type="range" id="slWx" min="0" max="100" step="5" value="75" />
+          </div>
+          <div class="slider-group">
+            <div class="slider-head"><span>Бічне відхилення Z (шкала CDI)</span><strong id="valZ">+0.4 км</strong></div>
+            <input type="range" id="slZ" min="-4.0" max="4.0" step="0.1" value="0.4" />
+          </div>
+
+          <div class="preset-row">
+            <button class="b-btn" id="preTaws" type="button">Фото TAWS</button>
+            <button class="b-btn" id="preWxr" type="button">Гроза WXR</button>
+            <button class="b-btn" id="preTest" type="button">Фото TEST</button>
+            <button class="b-btn" id="prePln" type="button">Фото PLN</button>
+            <button class="b-btn" id="preTrfc" type="button">Трафік TCAS</button>
+            <button class="b-btn" id="preInhib" type="button">TAWS INHIB</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById("mfdCanvas");
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width, H = canvas.height;
+      const layerCanvas = document.createElement("canvas");
+      layerCanvas.width = W; layerCanvas.height = H;
+      const lctx = layerCanvas.getContext("2d");
+      let lastLayerKey = "";
+      let lastTawsKey = "";
+
+      const SCALES_KM = [20, 40, 75, 150, 300, 600];
+      const SCALES_NM = [10, 20, 40, 80, 160, 320];
+      const KNOB_ANGLES = { 1: -105, 2: -63, 3: -21, 4: 21, 5: 63, 6: 105 };
+      const N_AZ = 90, AZ_STEP = 180 / N_AZ, N_R = 54, RE_KM = 6371.0;
+
+      const st = {
+        power: true,
+        mode: 4,            // 0=OFF, 1=STBY, 2=TEST, 3=MAP, 4=WX, 5=TERR, 6=TRFC
+        prevMode: 4,
+        lastOnMode: 4,
+        lastWorkMode: 4,
+        rangeIdx: 2,        // 75 km / 40 nm
+        unitsNm: false,
+        dispFmt: 0,         // 0=ARC, 1=NAV(360), 2=PLN(North-Up)
+        showTaws: true,
+        showWxr: true,
+        showTrfc: true,
+        showMap: false,
+        showTabl: false,
+        showF1: true,
+        showF2: false,
+        showCdu: true,
+        testMode: false,
+        testTimer: 0,
+        stab: true,
+        freeze: false,
+        tiltDeg: 0.0,
+        gainAuto: true,
+        gain: 0.5,
+        crsDeg: 45,
+        pltNav: false,
+        rsrvCh: false,
+        azmDa: false,
+        brt: 0.94,
+        tablPage: 0,
+        // Симуляція польоту
+        altM: 2400,
+        vsMs: 0.0,
+        trkDeg: 42,
+        psiDeg: 46,
+        rollDeg: 0,
+        wxDrive: 0.75,
+        zDevKm: 0.4,
+        iasKt: 270,
+        tasKmh: 720,
+        gsKmh: 760,
+        oatC: 4,
+        antDeg: -90,
+        antDir: 1,
+        tawsInhib: false,
+        maxTerrM: 0,
+        tawsWarn: 0,
+        msg: "",
+        msgTimer: 0,
+      };
+      function flashMsg(s) { st.msg = s; st.msgTimer = 3.5; }
+      function isWorkMode(m) { return m >= 1 && m <= 6 && m !== 2; }
+
+      // Реалістичний маршрут ЛЗШ із поворотами (чітко видно в ARC, NAV і PLN)
+      const ROUTE = [
+        { id: "UKBB",  n: -18, e: -14, lat: 50.345, lon: 30.894 },
+        { id: "KOREK", n: 24,  e: 8,   lat: 50.590, lon: 31.080 },
+        { id: "DISKA", n: 54,  e: 56,  lat: 50.860, lon: 31.690 },
+        { id: "GOTAP", n: 118, e: 78,  lat: 51.430, lon: 32.020 },
+        { id: "UKLL",  n: 190, e: 165, lat: 52.080, lon: 33.240 },
+      ];
+      const ACTIVE_WPT = 2; // DISKA
+
+      const NAV_PTS = [
+        { t: "APT", id: "UKBB", n: -18, e: -14 },
+        { t: "APT", id: "UKKK", n: 12,  e: -24 },
+        { t: "APT", id: "UKWW", n: 48,  e: -38 },
+        { t: "VOR", id: "BRP",  n: 22,  e: 28,  freq: "115.90 МГц" },
+        { t: "VOR", id: "KVR",  n: 58,  e: 18,  freq: "112.40 МГц" },
+        { t: "NDB", id: "KO",   n: 36,  e: -14, freq: "412 кГц" },
+        { t: "NDB", id: "DN",   n: 74,  e: 62,  freq: "385 кГц" },
+        { t: "FIX", id: "BIKOR", n: 34, e: 36 },
+        { t: "FIX", id: "TEMIR", n: 54, e: 12 },
+        { t: "FIX", id: "LAVON", n: 44, e: 66 },
+      ];
+
+      const OR_PTS = [
+        { id: "ОР1", n: 38, e: -18 },
+        { id: "ОР2", n: 52, e: 44 },
+      ];
+
+      const TCAS_TARGETS = [
+        { az: -26, d: 34,   altFl: +12, vs: 1,  lvl: 0 },
+        { az:  18, d: 10.2, altFl: -3,  vs: 0,  lvl: 2 }, // TA
+        { az: -48, d: 52,   altFl: +24, vs: -1, lvl: 1 },
+        { az:  42, d: 44,   altFl: -18, vs: 0,  lvl: 0 },
+      ];
+
+      function hash2(a, b, s = 0) {
+        const x = Math.sin(a * 12.9898 + b * 78.233 + s * 37.719) * 43758.5453;
+        return x - Math.floor(x);
+      }
+      function vnoise(x, y, s = 0) {
+        const ix = Math.floor(x), iy = Math.floor(y);
+        const fx = x - ix, fy = y - iy;
+        const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
+        const a = hash2(ix, iy, s), b = hash2(ix + 1, iy, s);
+        const c = hash2(ix, iy + 1, s), d = hash2(ix + 1, iy + 1, s);
+        return (a + (b - a) * ux) + ((c + (d - c) * ux) - (a + (b - a) * ux)) * uy;
+      }
+      function fbm(x, y, s = 0) {
+        return 0.55 * vnoise(x, y, s)
+             + 0.30 * vnoise(x * 2.1 + 7.3, y * 2.1 - 4.1, s + 5)
+             + 0.15 * vnoise(x * 4.3 - 2.9, y * 4.3 + 8.7, s + 13);
+      }
+
+      function sampleTerrainM(nKm, eKm) {
+        const h1 = fbm(eKm * 0.022 + 3.1, nKm * 0.022 + 1.7, 2);
+        const h2 = fbm(eKm * 0.055 - 1.2, nKm * 0.055 + 4.4, 9);
+        return Math.round(Math.max(0, h1 * 0.72 + h2 * 0.45 - 0.36) * 5200);
+      }
+
+      function sampleWxr(nKm, eKm, rKm, relDeg) {
+        if (st.wxDrive < 0.08) return 0;
+        const stabOk = st.stab && Math.abs(st.rollDeg) <= 40;
+        const tiltEff = st.tiltDeg + (stabOk ? 0 : st.rollDeg * Math.sin(relDeg * Math.PI / 180) * 0.35);
+        const beamAlt = st.altM + rKm * 1000 * Math.sin(tiltEff * Math.PI / 180) + (rKm * rKm) / (2 * RE_KM) * 1000;
+        if (beamAlt < 400 || beamAlt > 13500) return 0;
+        const m = fbm(eKm * 0.026 + 8.4, nKm * 0.026 - 2.6, 17);
+        const c = fbm(eKm * 0.068 - 3.2, nKm * 0.068 + 6.1, 29);
+        const gainK = st.gainAuto ? 1.0 : (0.35 + 1.3 * st.gain);
+        const inten = (m * 0.55 + c * 0.65 - (0.72 - 0.38 * st.wxDrive)) * 2.7 * gainK;
+        if (inten >= 0.88) return 4;
+        if (inten >= 0.62) return 3;
+        if (inten >= 0.36) return 2;
+        if (inten >= 0.16) return 1;
+        return 0;
+      }
+
+      function rangeKm() {
+        return st.unitsNm ? SCALES_NM[st.rangeIdx] * 1.852 : SCALES_KM[st.rangeIdx];
+      }
+      function rangeDisp() {
+        return st.unitsNm ? `${SCALES_NM[st.rangeIdx]} nm` : `${SCALES_KM[st.rangeIdx]} km`;
+      }
+
+      // Єдиний фоновий TAWS-сканер v2.9: дуга віражу (turn_dps*t/2) + проєкція VS (30/60 с) + підйом рельєфу >=70 м
+      function computeBgTaws() {
+        const tKey = `${st.altM}|${st.vsMs}|${st.trkDeg}|${st.rollDeg}|${st.showTaws}|${st.testMode}`;
+        if (tKey === lastTawsKey) return;
+        lastTawsKey = tKey;
+        const gndEl = sampleTerrainM(0, 0);
+        const aglM = Math.max(0, st.altM - gndEl);
+        if (st.altM < 150 || aglM < 60) st.tawsInhib = true;
+        else if (st.altM > 200 && aglM > 200) st.tawsInhib = false;
+
+        if (!st.showTaws || st.tawsInhib || st.testMode) {
+          st.tawsWarn = 0; st.maxTerrM = 0; return;
+        }
+        const gsMs = Math.max(35.0, st.gsKmh / 3.6);
+        const vsMs = Math.max(-25.0, Math.min(15.0, st.vsMs));
+        const bankR = Math.max(-45, Math.min(45, st.rollDeg)) * Math.PI / 180;
+        const turnDps = Math.max(-6.0, Math.min(6.0, (9.81 * Math.tan(bankR) / gsMs) * (180 / Math.PI)));
+
+        let maxEl = 0, warn = 0;
+        for (let rel = -24; rel <= 24; rel += 3) {
+          for (let r = 2; r <= 40; r += 2) {
+            const tSec = (r * 1000) / gsMs;
+            const arcDeg = Math.max(-25, Math.min(25, turnDps * tSec * 0.5));
+            const brg = (st.trkDeg + rel + arcDeg) * Math.PI / 180;
+            const elev = sampleTerrainM(r * Math.cos(brg), r * Math.sin(brg));
+            if (elev > maxEl) maxEl = elev;
+            const dh = elev - st.altM;
+            const projDh = dh - vsMs * tSec;
+            const riseM = elev - gndEl;
+            if ((tSec <= 30.0 && projDh >= -30) || (r <= 5.0 && dh >= -30)) warn = 2;
+            else if (tSec <= 60.0 && projDh >= -120 && riseM >= 70 && warn < 1) warn = 1;
+          }
+        }
+        st.maxTerrM = maxEl;
+        st.tawsWarn = warn;
+      }
+
+      function drawAircraft(cx, cy, rotDeg = 0) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(rotDeg * Math.PI / 180);
+        ctx.strokeStyle = "#ffbe08";
+        ctx.lineWidth = 2.6;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(0, -11); ctx.lineTo(0, 10);
+        ctx.moveTo(-12, -1); ctx.lineTo(12, -1);
+        ctx.moveTo(-5, 8); ctx.lineTo(5, 8);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawTabl() {
+        const L = 18;
+        const dk = st.unitsNm ? (1 / 1.852) : 1.0;
+        const du = st.unitsNm ? "nm" : "км";
+        const su = st.unitsNm ? "kt" : "км/г";
+        const ak = st.unitsNm ? 3.28084 : 1.0;
+        const au = st.unitsNm ? "ft" : "м";
+
+        const titles = ["ТАБЛ 1/3: МАРШРУТ ЛЗШ (ВСС-95)", st.unitsNm ? "ТАБЛ 2/3: РАДІОМАЯКИ (162 nm) / TAWS" : "ТАБЛ 2/3: РАДІОМАЯКИ (300 км) / TAWS", "ТАБЛ 3/3: ТРАФІК TCAS (TRFC)"];
+        ctx.fillStyle = "#20ebff";
+        ctx.font = "bold 15px monospace";
+        ctx.textAlign = "left";
+        ctx.fillText(titles[st.tablPage] || titles[0], L, 34);
+        ctx.strokeStyle = "#3884ff";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(L, 44); ctx.lineTo(W - L, 44); ctx.stroke();
+
+        ctx.font = "13px monospace";
+        if (st.tablPage === 0) {
+          ctx.fillStyle = "#eef6f8";
+          ctx.fillText(`ВСС-95  ЗПУ 044°  Z ${(st.zDevKm*dk)>=0?"+":""}${(st.zDevKm*dk).toFixed(1)}${du}  GS ${Math.round(st.gsKmh*dk)}${su}`, L, 70);
+          ctx.fillStyle = "#95abb3";
+          ctx.fillText(`N  ППМ     ШИРОТА     ДОВГОТА     ${st.unitsNm?"NM":"КМ"}    TTG`, L, 100);
+          ctx.strokeStyle = "rgba(56,132,255,0.45)";
+          ctx.beginPath(); ctx.moveTo(L, 108); ctx.lineTo(W - L, 108); ctx.stroke();
+          let y = 136;
+          ROUTE.forEach((pt, idx) => {
+            const dKm = Math.hypot(pt.n, pt.e);
+            const mins = Math.round((dKm / st.gsKmh) * 60);
+            const ttg = `${String(Math.floor(mins / 60)).padStart(2, "0")}:${String(mins % 60).padStart(2, "0")}`;
+            ctx.fillStyle = (idx === ACTIVE_WPT) ? "#eb2ceb" : "#20ebff";
+            const latS = `N${Math.floor(pt.lat)}°${((pt.lat % 1) * 60).toFixed(1).padStart(4, "0")}'`;
+            const lonS = `E${String(Math.floor(pt.lon)).padStart(3, "0")}°${((pt.lon % 1) * 60).toFixed(1).padStart(4, "0")}'`;
+            ctx.fillText(`${String(idx+1).padStart(2,"0")} ${pt.id.padEnd(6)} ${latS} ${lonS} ${String(Math.round(dKm*dk)).padStart(4)}  ${ttg}`, L, y);
+            y += 30;
+          });
+        } else if (st.tablPage === 1) {
+          ctx.fillStyle = "#22e050";
+          ctx.fillText(`НАЙБЛИЖЧІ МАЯКИ VOR / NDB (до ${Math.round(300*dk)} ${du}):`, L, 74);
+          let y = 108;
+          NAV_PTS.filter(p => p.t === "VOR" || p.t === "NDB").forEach(p => {
+            const d = Math.hypot(p.n, p.e) * dk;
+            const brg = (Math.atan2(p.e, p.n) * 180 / Math.PI + 360) % 360;
+            ctx.fillStyle = "#eef6f8";
+            ctx.fillText(`${p.id.padEnd(5)} ${p.t}  ${p.freq.padEnd(11)}  ${String(Math.round(brg)).padStart(3,"0")}°  ${d.toFixed(1).padStart(5)} ${du}`, L, y);
+            y += 28;
+          });
+          ctx.strokeStyle = "rgba(56,132,255,0.45)";
+          ctx.beginPath(); ctx.moveTo(L, y + 8); ctx.lineTo(W - L, y + 8); ctx.stroke();
+          ctx.fillStyle = "#ffbe18";
+          const coneR = st.unitsNm ? "22nm" : "40км";
+          ctx.fillText(`КОНУС TAWS (${coneR}/±24°): ${st.maxTerrM > 0 ? Math.round(st.maxTerrM*ak)+" "+au : "---"}  ВИС:${Math.round(st.altM*ak)}${au}`, L, y + 38);
+          const stabOk = st.stab && Math.abs(st.rollDeg) <= 40;
+          ctx.fillStyle = stabOk ? "#20ebff" : "#ff3624";
+          ctx.fillText(`ВІТЕР: 285° / ${st.unitsNm ? "27 kt" : "14 м/с"}   ЦГВ-10П: ${stabOk ? "НОРМА" : "ВІДМОВА"}`, L, y + 66);
+          ctx.fillStyle = "#eef6f8";
+          ctx.fillText(`КАНАЛ РЛС: ${st.rsrvCh ? "РЕЗЕРВ (RSRV)" : "ОСНОВНИЙ"}   ІНД: ${st.pltNav ? "ПІЛОТ (PLT)" : "ШТУРМАН (NAV)"}`, L, y + 94);
+        } else {
+          ctx.fillStyle = "#20ebff";
+          ctx.fillText(`ПОВІТРЯНА ОБСТАНОВКА TCAS (ЦІЛЕЙ: ${TCAS_TARGETS.length})`, L, 74);
+          ctx.fillStyle = "#95abb3";
+          ctx.fillText(`N   КУО    ДАЛЬН   dH (${au})    СТАТУС`, L, 104);
+          ctx.strokeStyle = "rgba(56,132,255,0.45)";
+          ctx.beginPath(); ctx.moveTo(L, 112); ctx.lineTo(W - L, 112); ctx.stroke();
+          let y = 140;
+          const stNames = ["OTHER", "PROX", "TA", "RA!"];
+          TCAS_TARGETS.forEach((tg, idx) => {
+            ctx.fillStyle = tg.lvl === 3 ? "#ff3624" : (tg.lvl === 2 ? "#ffbe18" : "#eef6f8");
+            const dh = Math.round(tg.altFl * 30.48 * ak);
+            const dhS = (dh >= 0 ? "+" : "") + String(dh);
+            const azS = (tg.az >= 0 ? "+" : "") + String(Math.round(tg.az)).padStart(3, " ");
+            ctx.fillText(`${String(idx+1).padStart(2,"0")}  ${azS}°  ${(tg.d*dk).toFixed(1).padStart(5)} ${du}  ${dhS.padStart(6)} ${au}  ${stNames[tg.lvl]}`, L, y);
+            y += 30;
+          });
+        }
+        // Банер активних тривог TAWS / TCAS на ВСІХ сторінках TABL (v2.7–v2.9)
+        const tawsAl = st.showTaws && !st.tawsInhib && !st.testMode && st.tawsWarn === 2;
+        const trfcAl = st.showTrfc && !st.testMode;
+        if (tawsAl || trfcAl) {
+          const by = H - 64;
+          ctx.fillStyle = tawsAl ? "rgba(92,10,10,0.92)" : "rgba(82,54,6,0.92)";
+          ctx.fillRect(L, by, W - 2 * L, 26);
+          ctx.font = "bold 14px monospace";
+          if (tawsAl && trfcAl) {
+            ctx.textAlign = "left"; ctx.fillStyle = "#ff3624"; ctx.fillText("TERRAIN AHEAD", L + 10, by + 18);
+            ctx.textAlign = "right"; ctx.fillStyle = "#ffbe18"; ctx.fillText("TRAFFIC TA", W - L - 10, by + 18);
+          } else if (tawsAl) {
+            ctx.textAlign = "center"; ctx.fillStyle = "#ff3624"; ctx.fillText("TERRAIN AHEAD", W / 2, by + 18);
+          } else {
+            ctx.textAlign = "center"; ctx.fillStyle = "#ffbe18"; ctx.fillText("TRAFFIC TA", W / 2, by + 18);
+          }
+          ctx.textAlign = "left";
+        }
+
+        ctx.fillStyle = "#8ea3aa";
+        ctx.font = "12px monospace";
+        ctx.fillText("INF ▲/▼ : СТОРІНКА   •   TABL / EXEC : КАРТА", L, H - 18);
+      }
+
+      function render() {
+        computeBgTaws();
+        ctx.save();
+        ctx.fillStyle = "#020304";
+        ctx.fillRect(0, 0, W, H);
+
+        if (!st.power) {
+          ctx.fillStyle = "#3a4c52";
+          ctx.font = "bold 20px monospace";
+          ctx.textAlign = "center";
+          ctx.fillText("МФІ ВИМКНЕНО", W / 2, H / 2);
+          ctx.restore();
+          return;
+        }
+        if (st.showTabl) { drawTabl(); ctx.restore(); return; }
+
+        const sc = rangeKm();
+        const rdrOff = (st.mode === 0);
+        const stby   = (st.mode === 1);
+        const isTest = st.testMode && !rdrOff;
+        const fmt    = isTest ? 0 : st.dispFmt;
+        const cx = W / 2;
+        const cy = (fmt === 0) ? Math.round(H * 0.68) : Math.round(H * 0.49);
+        const R  = (fmt === 0) ? Math.round(Math.min(W * 0.48, H * 0.54)) : Math.round(Math.min(W * 0.42, H * 0.36));
+        const brt = st.brt;
+
+        const rdrAct = !rdrOff && !stby && !isTest;
+        const effWxr  = rdrAct && st.showWxr;
+        const effMap  = rdrAct && st.showMap;
+        const effTaws = !isTest && st.showTaws && !st.tawsInhib;
+        const effTrfc = !isTest && st.showTrfc;
+
+        // 1. TEST-шаблон (Фото 2: 5 смуг із пурпуровим центром + 2 клини ±45°)
+        if (isTest) {
+          const bands = [
+            [0.06, 0.24, `rgba(${Math.round(220*brt)},${Math.round(28*brt)},${Math.round(220*brt)},0.95)`],
+            [0.24, 0.48, `rgba(${Math.round(16*brt)},${Math.round(196*brt)},${Math.round(48*brt)},0.92)`],
+            [0.48, 0.68, `rgba(${Math.round(245*brt)},${Math.round(214*brt)},${Math.round(16*brt)},0.92)`],
+            [0.68, 0.86, `rgba(${Math.round(235*brt)},${Math.round(36*brt)},${Math.round(26*brt)},0.94)`],
+            [0.86, 1.00, `rgba(${Math.round(220*brt)},${Math.round(28*brt)},${Math.round(220*brt)},0.95)`],
+          ];
+          bands.forEach(([f0, f1, col]) => {
+            ctx.fillStyle = col;
+            ctx.beginPath();
+            ctx.arc(cx, cy, R * f1, Math.PI, 0, false);
+            ctx.arc(cx, cy, R * f0, 0, Math.PI, true);
+            ctx.closePath();
+            ctx.fill();
+          });
+          // 2 пурпурові клини ±45° (як на фото 1000068897.jpg)
+          [[-48, -42], [42, 48]].forEach(([a0, a1]) => {
+            ctx.fillStyle = `rgba(${Math.round(220*brt)},${Math.round(28*brt)},${Math.round(220*brt)},0.96)`;
+            ctx.beginPath();
+            ctx.arc(cx, cy, R * 0.88, (a0 - 90) * Math.PI / 180, (a1 - 90) * Math.PI / 180);
+            ctx.arc(cx, cy, R * 0.24, (a1 - 90) * Math.PI / 180, (a0 - 90) * Math.PI / 180, true);
+            ctx.closePath();
+            ctx.fill();
+          });
+        } else if (fmt === 0 && (effWxr || effTaws || effMap)) {
+          // 2. Радіолокаційні шари (кешовані в offscreen layerCanvas для плавних 60 fps на мобільних!)
+          const lKey = `${sc}|${st.altM}|${st.trkDeg}|${st.rollDeg}|${st.wxDrive}|${st.tiltDeg}|${st.gain}|${st.gainAuto}|${brt}|${effWxr}|${effTaws}|${effMap}|${st.stab}`;
+          if (lKey !== lastLayerKey) {
+            lastLayerKey = lKey;
+            lctx.clearRect(0, 0, W, H);
+            const dr = R / N_R;
+            const wxCol = [
+              null,
+              `rgba(${Math.round(16*brt)},${Math.round(194*brt)},${Math.round(46*brt)},0.82)`,
+              `rgba(${Math.round(245*brt)},${Math.round(214*brt)},${Math.round(16*brt)},0.88)`,
+              `rgba(${Math.round(235*brt)},${Math.round(36*brt)},${Math.round(26*brt)},0.94)`,
+              `rgba(${Math.round(220*brt)},${Math.round(28*brt)},${Math.round(220*brt)},0.96)`,
+            ];
+            for (let ai = 0; ai < N_AZ; ai++) {
+              const relDeg = -90 + (ai + 0.5) * AZ_STEP;
+              const a0 = (-90 + ai * AZ_STEP - 90) * Math.PI / 180;
+              const a1 = (-90 + (ai + 1) * AZ_STEP - 90) * Math.PI / 180;
+              const brgRad = (st.trkDeg + relDeg) * Math.PI / 180;
+              const sb = Math.sin(brgRad), cb = Math.cos(brgRad);
+
+              for (let ri = 1; ri < N_R; ri++) {
+                const rKm = (ri + 0.5) * sc / N_R;
+                const nKm = rKm * cb, eKm = rKm * sb;
+
+                if (effMap) {
+                  const mv = Math.min(1, sampleTerrainM(nKm, eKm) / 2800) * (st.gainAuto ? 0.85 : (0.35 + st.gain));
+                  if (mv > 0.14) {
+                    lctx.fillStyle = `rgba(${Math.round(225*mv*brt)},${Math.round(145*mv*brt)},${Math.round(26*mv*brt)},0.74)`;
+                    lctx.beginPath();
+                    lctx.arc(cx, cy, (ri + 1) * dr, a0, a1);
+                    lctx.arc(cx, cy, ri * dr, a1, a0, true);
+                    lctx.closePath();
+                    lctx.fill();
+                  }
+                }
+                if (effWxr) {
+                  const wl = sampleWxr(nKm, eKm, rKm, relDeg);
+                  if (wl > 0) {
+                    lctx.fillStyle = wxCol[wl];
+                    lctx.beginPath();
+                    lctx.arc(cx, cy, (ri + 1) * dr, a0, a1);
+                    lctx.arc(cx, cy, ri * dr, a1, a0, true);
+                    lctx.closePath();
+                    lctx.fill();
+                  }
+                }
+                if (effTaws) {
+                  const dh = sampleTerrainM(nKm, eKm) - st.altM;
+                  const tl = dh >= -30 ? 3 : (dh >= -300 ? 2 : (dh >= -600 ? 1 : 0));
+                  if (tl > 0) {
+                    const ndots = tl === 3 ? 3 : (tl === 2 ? 2 : 1);
+                    lctx.fillStyle = tl === 3
+                      ? `rgba(${Math.round(255*brt)},${Math.round(52*brt)},${Math.round(20*brt)},1)`
+                      : tl === 2
+                      ? `rgba(${Math.round(250*brt)},${Math.round(184*brt)},${Math.round(20*brt)},0.95)`
+                      : `rgba(${Math.round(32*brt)},${Math.round(210*brt)},${Math.round(68*brt)},0.9)`;
+                    const rm = (ri + 0.5) * dr, am = (a0 + a1) * 0.5;
+                    for (let d = 1; d <= ndots; d++) {
+                      const rr = rm + (hash2(ai, ri, d * 5) - 0.5) * dr * 0.85;
+                      const aa = am + (hash2(ri, ai, d * 11) - 0.5) * (AZ_STEP * Math.PI / 180) * 0.85;
+                      lctx.fillRect(cx + rr * Math.cos(aa) - 1.1, cy + rr * Math.sin(aa) - 1.1, 2.2, 2.2);
+                    }
+                  }
+                }
+              }
+            }
+          }
+          ctx.drawImage(layerCanvas, 0, 0);
+        }
+
+        // 3. Сітка ARC або біла 360° шкала курсу в NAV/PLN (Фото 3 і 5)
+        const blueC = `rgba(${Math.round(58*brt)},${Math.round(136*brt)},${Math.round(255*brt)},0.95)`;
+        const whiteC = `rgba(${Math.round(242*brt)},${Math.round(247*brt)},${Math.round(250*brt)},1)`;
+        ctx.lineWidth = 1.6;
+        if (fmt === 0) {
+          ctx.strokeStyle = blueC;
+          ctx.beginPath(); ctx.moveTo(cx - R, cy); ctx.lineTo(cx + R, cy); ctx.stroke();
+          for (let i = 1; i <= 3; i++) {
+            ctx.beginPath(); ctx.arc(cx, cy, R * i / 3, Math.PI, 0, false); ctx.stroke();
+          }
+          [-60, -30, 0, 30, 60].forEach(deg => {
+            const rad = (deg - 90) * Math.PI / 180;
+            ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + R * Math.cos(rad), cy + R * Math.sin(rad)); ctx.stroke();
+          });
+          ctx.fillStyle = whiteC;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy - R - 4); ctx.lineTo(cx - 6, cy - R - 14); ctx.lineTo(cx + 6, cy - R - 14);
+          ctx.closePath(); ctx.fill();
+
+          if (!isTest && !st.freeze && (effWxr || effMap)) {
+            const ar = (st.antDeg - 90) * Math.PI / 180;
+            ctx.strokeStyle = `rgba(110,245,165,${0.42*brt})`;
+            ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + R * Math.cos(ar), cy + R * Math.sin(ar)); ctx.stroke();
+          }
+        } else {
+          ctx.strokeStyle = blueC;
+          for (let i = 1; i <= 2; i++) { ctx.beginPath(); ctx.arc(cx, cy, R * i / 3, 0, Math.PI * 2); ctx.stroke(); }
+          ctx.strokeStyle = whiteC;
+          ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+          const roseRot = (fmt === 2) ? 0 : st.trkDeg;
+          ctx.font = "bold 12px monospace"; ctx.textAlign = "center"; ctx.fillStyle = whiteC;
+          for (let a = 0; a < 360; a += 10) {
+            const rad = (a - roseRot) * Math.PI / 180;
+            const maj = (a % 30 === 0);
+            const rIn = maj ? R * 0.91 : R * 0.95;
+            ctx.beginPath();
+            ctx.moveTo(cx + rIn * Math.sin(rad), cy - rIn * Math.cos(rad));
+            ctx.lineTo(cx + R * Math.sin(rad), cy - R * Math.cos(rad));
+            ctx.stroke();
+            if (maj && a > 0) {
+              ctx.fillText(String(Math.floor(a / 10)), cx + R * 0.82 * Math.sin(rad), cy - R * 0.82 * Math.cos(rad) + 4);
+            }
+          }
+          // Лінія курсу CRS (ручка CRS на пульті)
+          const crsRad = (st.crsDeg - roseRot) * Math.PI / 180;
+          ctx.strokeStyle = "rgba(32, 235, 255, 0.48)";
+          ctx.setLineDash([6, 4]);
+          ctx.beginPath();
+          ctx.moveTo(cx - R * Math.sin(crsRad), cy + R * Math.cos(crsRad));
+          ctx.lineTo(cx + R * Math.sin(crsRad), cy - R * Math.cos(crsRad));
+          ctx.stroke();
+          ctx.setLineDash([]);
+          if (fmt === 2) {
+            ctx.fillStyle = "#20ebff"; ctx.font = "bold 16px monospace";
+            ctx.fillText("N", cx, cy - R - 8);
+          }
+        }
+
+        // 4. Навігаційний шар ЛЗШ + обводка halo + TCAS
+        if (!isTest) {
+          ctx.save();
+          ctx.beginPath();
+          if (fmt === 0) { ctx.arc(cx, cy, R, Math.PI, 0, false); ctx.closePath(); }
+          else { ctx.arc(cx, cy, R, 0, Math.PI * 2); }
+          ctx.clip();
+
+          const rot = (fmt === 2) ? 0 : (st.trkDeg * Math.PI / 180);
+          const ch = Math.cos(rot), sh = Math.sin(rot), ppk = R / sc;
+          const toScr = (nKm, eKm) => [cx + (eKm * ch - nKm * sh) * ppk, cy - (eKm * sh + nKm * ch) * ppk];
+
+          if (st.showF1 || st.showF2) {
+            ctx.font = "11px monospace"; ctx.textAlign = "left";
+            NAV_PTS.forEach(p => {
+              if (!((st.showF1 && p.t !== "FIX") || (st.showF2 && p.t === "FIX"))) return;
+              const [x, y] = toScr(p.n, p.e);
+              if (p.t === "APT") {
+                ctx.strokeStyle = "#20ebff"; ctx.fillStyle = "#20ebff";
+                ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI * 2); ctx.stroke(); ctx.fillText(p.id, x + 7, y + 4);
+              } else if (p.t === "VOR" || p.t === "NDB") {
+                ctx.strokeStyle = "#24e058"; ctx.fillStyle = "#24e058";
+                ctx.beginPath(); ctx.arc(x, y, 3.8, 0, Math.PI * 2); ctx.stroke(); ctx.fillText(p.id, x + 7, y + 4);
+              } else {
+                ctx.fillStyle = "#9ab0b8";
+                ctx.beginPath(); ctx.moveTo(x, y - 4); ctx.lineTo(x + 4, y + 3); ctx.lineTo(x - 4, y + 3); ctx.closePath(); ctx.fill();
+                ctx.fillText(p.id, x + 6, y + 3);
+              }
+            });
+          }
+
+          if (st.showF2) {
+            ctx.font = "11px monospace";
+            OR_PTS.forEach(op => {
+              const [ox, oy] = toScr(op.n, op.e);
+              ctx.strokeStyle = "#ff8a18"; ctx.fillStyle = "#ff8a18"; ctx.lineWidth = 1.4;
+              ctx.beginPath(); ctx.moveTo(ox - 5, oy); ctx.lineTo(ox + 5, oy); ctx.moveTo(ox, oy - 5); ctx.lineTo(ox, oy + 5); ctx.stroke();
+              ctx.fillText(op.id, ox + 7, oy + 4);
+            });
+          }
+
+          if (st.showCdu) {
+            let prev = null;
+            ROUTE.forEach((pt, idx) => {
+              const cur = toScr(pt.n, pt.e);
+              const isAct = idx === ACTIVE_WPT;
+              if (prev) {
+                // Темна обводка (halo) під ЛЗШ
+                ctx.strokeStyle = "rgba(2, 4, 6, 0.85)";
+                ctx.lineWidth = isAct ? 5.2 : 4.0;
+                ctx.beginPath(); ctx.moveTo(prev[0], prev[1]); ctx.lineTo(cur[0], cur[1]); ctx.stroke();
+                ctx.strokeStyle = isAct ? "#eb2ceb" : "#20ebff";
+                ctx.lineWidth = isAct ? 2.6 : 1.9;
+                ctx.beginPath(); ctx.moveTo(prev[0], prev[1]); ctx.lineTo(cur[0], cur[1]); ctx.stroke();
+              }
+              const [x, y] = cur;
+              ctx.fillStyle = isAct ? "#eb2ceb" : "#20ebff"; ctx.strokeStyle = ctx.fillStyle;
+              ctx.beginPath(); ctx.moveTo(x, y - 5.5); ctx.lineTo(x + 5.5, y); ctx.lineTo(x, y + 5.5); ctx.lineTo(x - 5.5, y); ctx.closePath();
+              isAct ? ctx.fill() : ctx.stroke();
+              ctx.font = isAct ? "bold 12px monospace" : "11px monospace"; ctx.textAlign = "left";
+              ctx.fillText(pt.id, x + 8, y + 4);
+              prev = cur;
+            });
+            const [ax, ay] = toScr(ROUTE[ACTIVE_WPT].n, ROUTE[ACTIVE_WPT].e);
+            ctx.strokeStyle = "rgba(255, 216, 48, 0.8)"; ctx.lineWidth = 1.8; ctx.setLineDash([5, 4]);
+            ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(ax, ay); ctx.stroke(); ctx.setLineDash([]);
+          }
+          ctx.restore();
+
+          if (effTrfc) {
+            const ppk = R / sc;
+            TCAS_TARGETS.forEach(tg => {
+              if (tg.d > sc) return;
+              const scrAz = (fmt === 2) ? ((tg.az + st.psiDeg) % 360) : (((tg.az + (st.psiDeg - st.trkDeg)) + 540) % 360 - 180);
+              if (fmt === 0 && Math.abs(scrAz) > 90) return;
+              const rad = (scrAz - 90) * Math.PI / 180;
+              const tx = cx + tg.d * ppk * Math.cos(rad), ty = cy + tg.d * ppk * Math.sin(rad);
+              const col = tg.lvl === 3 ? "#ff3624" : (tg.lvl === 2 ? "#ffbe18" : "#20ebff");
+              ctx.fillStyle = col; ctx.strokeStyle = col; ctx.lineWidth = 1.6;
+              if (tg.lvl === 3) ctx.fillRect(tx - 6, ty - 6, 12, 12);
+              else if (tg.lvl === 2) { ctx.beginPath(); ctx.arc(tx, ty, 6, 0, Math.PI * 2); ctx.fill(); }
+              else {
+                ctx.beginPath(); ctx.moveTo(tx, ty - 6); ctx.lineTo(tx + 6, ty); ctx.lineTo(tx, ty + 6); ctx.lineTo(tx - 6, ty); ctx.closePath();
+                tg.lvl === 1 ? ctx.fill() : ctx.stroke();
+              }
+              ctx.font = "bold 11px monospace"; ctx.textAlign = "left";
+              const fl = (tg.altFl >= 0 ? "+" : "") + String(tg.altFl).padStart(2, "0");
+              ctx.fillText(fl + (tg.vs > 0 ? "+" : (tg.vs < 0 ? "-" : "")), tx + 9, ty + 4);
+            });
+          }
+        }
+
+        // 5. Літак (із кутом зносу в NAV і курсом у PLN)
+        const acRot = (fmt === 2) ? st.psiDeg : ((fmt === 1) ? (st.psiDeg - st.trkDeg) : 0);
+        drawAircraft(cx, cy + (fmt === 0 ? 12 : 0), acRot);
+
+        // 6. Верхня телеметрія
+        ctx.fillStyle = whiteC; ctx.font = "bold 18px monospace"; ctx.textAlign = "left";
+        ctx.fillText("R" + rangeDisp(), 18, 32);
+
+        ctx.textAlign = "center";
+        if (fmt === 2) {
+          ctx.fillStyle = "#20ebff"; ctx.fillText("PLN  NORTH UP", cx, 32);
+        } else {
+          ctx.strokeStyle = whiteC; ctx.lineWidth = 1.4; ctx.strokeRect(cx - 58, 12, 116, 26);
+          ctx.fillStyle = whiteC; ctx.fillText(`TRK ${String(st.trkDeg).padStart(3,"0")}° T`, cx, 31);
+        }
+
+        const da = ((st.trkDeg - st.psiDeg + 540) % 360) - 180;
+        ctx.textAlign = "right"; ctx.font = "bold 14px monospace"; ctx.fillStyle = whiteC;
+        ctx.fillText(st.azmDa ? `CRS ${String(st.crsDeg).padStart(3,"0")}°` : `DA ${da >= 0 ? "+" : ""}${da}°`, W - 16, 30);
+
+        const tags = [];
+        if (isTest) tags.push("TEST");
+        else {
+          if (fmt === 0) {
+            if (effTaws) tags.push("TAWS");
+            if (rdrOff) tags.push("RDR OFF");
+            else if (stby) tags.push("STBY");
+            else { if (effWxr) tags.push("WXR"); if (effMap) tags.push("MAP"); }
+            if (st.freeze) tags.push("STOP");
+          } else {
+            if (effWxr || effMap) tags.push("RDR:ARC");
+            if (effTaws) tags.push("TAWS");
+          }
+          if (effTrfc) tags.push("TRFC");
+          if (st.pltNav) tags.push("PLT");
+          if (st.rsrvCh) tags.push("RSRV");
+        }
+        ctx.textAlign = "left"; ctx.fillStyle = "#20ebff"; ctx.font = "bold 12px monospace";
+        ctx.fillText(tags.join(" "), 18, 54);
+
+        const stabOk = st.stab && Math.abs(st.rollDeg) <= 40;
+        ctx.textAlign = "right"; ctx.fillStyle = whiteC;
+        ctx.fillText(`TILT ${st.tiltDeg >= 0 ? "+" : ""}${st.tiltDeg.toFixed(1)}°`, W - 16, 54);
+        ctx.fillStyle = st.showCdu ? "#22e050" : "#8ea3aa";
+        ctx.fillText(st.showCdu ? "ENROUTE" : "FREE", W - 16, 72);
+        if (!stabOk) { ctx.fillStyle = "#ffbe18"; ctx.fillText("STAB OFF", W - 16, 90); }
+        if (st.msgTimer > 0 && st.msg) {
+          ctx.textAlign = "left"; ctx.font = "bold 11px monospace";
+          const mw = Math.min(W * 0.60, Math.max(120, st.msg.length * 7.2 + 16));
+          ctx.fillStyle = "rgba(4,6,10,0.86)"; ctx.fillRect(14, 60, mw, 18);
+          ctx.fillStyle = "#ffbe18"; ctx.fillText(st.msg, 18, 73);
+        }
+
+        if (fmt === 0 && stby && !isTest) {
+          ctx.textAlign = "center"; ctx.font = "bold 18px monospace"; ctx.fillStyle = "#ffbe18";
+          ctx.fillText("РЛС: STBY", cx, cy - R * 0.45);
+        }
+
+        // 7. Нижня телеметрія (Фото 1, 3, 5 — без жодного накладання!)
+        if (isTest) {
+          const rem = Math.max(0, Math.ceil(10 - st.testTimer));
+          ctx.textAlign = "left"; ctx.font = "bold 13px monospace";
+          ctx.fillStyle = "#ffbe18"; ctx.fillText(`TEST-WX / TAWS / TCAS (${rem}s)`, 18, H - 78);
+          ctx.textAlign = "right"; ctx.fillText("TAWS: INHIB (TEST)", W - 16, H - 78);
+          ctx.textAlign = "left"; ctx.fillStyle = "#22e050"; ctx.fillText("TRANS1   ECN   TCAS OK", 18, H - 56);
+          ctx.textAlign = "right"; ctx.fillStyle = "#ffbe18"; ctx.fillText("TRFC: INHIB (TEST)", W - 16, H - 56);
+          ctx.textAlign = "left";
+          ctx.fillStyle = whiteC; ctx.fillText(`TILT ${st.tiltDeg >= 0 ? "+" : ""}${st.tiltDeg.toFixed(1)}°   GAIN ${st.gainAuto ? "AUTO" : "MAN"}`, 18, H - 36);
+          ctx.fillStyle = stabOk ? "#22e050" : "#ff3624";
+          ctx.fillText(`STAB CGV-10P: ${stabOk ? "NORM" : "FAIL"}`, 18, H - 16);
+        } else {
+          const dk = st.unitsNm ? (1 / 1.852) : 1.0;
+          const du = st.unitsNm ? "nm" : "km";
+          const su = st.unitsNm ? "kt" : "km/h";
+          const ak = st.unitsNm ? 3.28084 : 1.0;
+          const au = st.unitsNm ? "ft" : "m";
+
+          // Зліва внизу: T / dISA + TAWS
+          const isaC = Math.round(15 - 0.0065 * Math.min(11000, st.altM));
+          ctx.textAlign = "left"; ctx.font = "bold 12px monospace"; ctx.fillStyle = whiteC;
+          ctx.fillText(`T   ${st.oatC >= 0 ? "+" : ""}${st.oatC}°C`, 16, H - 34);
+          ctx.fillText(`dISA ${(st.oatC - isaC) >= 0 ? "+" : ""}${st.oatC - isaC}°C`, 16, H - 14);
+
+          if (st.showTaws) {
+            if (st.tawsInhib) {
+              ctx.fillStyle = "#ffbe18"; ctx.fillText("TAWS INHIB", 16, H - 54);
+            } else {
+              ctx.fillStyle = st.tawsWarn === 2 ? "#ff3624" : (st.tawsWarn === 1 ? "#ffbe18" : "#22e050");
+              ctx.fillText(`${st.unitsNm ? "TAWS22" : "TAWS40"} ${st.maxTerrM > 0 ? Math.round(st.maxTerrM*ak)+" "+au : "---"}`, 16, H - 54);
+              if (st.tawsWarn === 2) {
+                ctx.textAlign = "center"; ctx.font = "bold 16px monospace"; ctx.fillStyle = "#ff3624";
+                ctx.fillText("TERRAIN AHEAD", cx, H - 96);
+              }
+            }
+          }
+
+          if (effTrfc) {
+            ctx.textAlign = "center"; ctx.font = "bold 14px monospace"; ctx.fillStyle = "#ffbe18";
+            ctx.fillText("TRAFFIC TA", cx, H - 74);
+          }
+
+          // По центру внизу: CDI шкала бічного відхилення + T / S (Фото 1, 3, 5)
+          const ap = ROUTE[ACTIVE_WPT];
+          const dKm = Math.hypot(ap.n, ap.e);
+          const mins = Math.round((dKm / st.gsKmh) * 60);
+          ctx.textAlign = "center"; ctx.font = "bold 12px monospace"; ctx.fillStyle = whiteC;
+          ctx.fillText(`T 00:${String(mins).padStart(2,"0")}  S ${(dKm*dk).toFixed(1)}${du}`, cx, H - 52);
+
+          const cw = 116, ch = 14, cx0 = cx - cw / 2, cy0 = H - 42;
+          ctx.strokeStyle = whiteC; ctx.lineWidth = 1.2; ctx.strokeRect(cx0, cy0, cw, ch);
+          for (let di = -2; di <= 2; di++) {
+            const dxp = cx + di * (cw * 0.20);
+            if (di === 0) { ctx.beginPath(); ctx.moveTo(dxp, cy0); ctx.lineTo(dxp, cy0 + ch); ctx.stroke(); }
+            else { ctx.fillStyle = whiteC; ctx.beginPath(); ctx.arc(dxp, cy0 + ch / 2, 1.8, 0, Math.PI * 2); ctx.fill(); }
+          }
+          const zDisp = st.zDevKm * dk, zLim = st.unitsNm ? 2.0 : 4.0;
+          const ptrX = cx + Math.max(-1, Math.min(1, zDisp / zLim)) * (cw * 0.45);
+          ctx.strokeStyle = "#eb2ceb"; ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.moveTo(ptrX, cy0 + 1); ctx.lineTo(ptrX, cy0 + ch - 1); ctx.stroke();
+          ctx.fillStyle = "#ffbe18"; ctx.font = "bold 11px monospace";
+          ctx.fillText(`${zDisp >= 0 ? "+" : ""}${zDisp.toFixed(1)} ${du}`, cx, H - 12);
+
+          // Справа внизу: IAS / TAS / GS (Фото 3 і 5)
+          ctx.textAlign = "right"; ctx.font = "bold 12px monospace"; ctx.fillStyle = whiteC;
+          ctx.fillText(`IAS ${Math.round(st.unitsNm ? st.iasKt : st.iasKt * 1.852)}${su}`, W - 16, H - 54);
+          ctx.fillText(`TAS ${Math.round(st.tasKmh * dk)}${su}`, W - 16, H - 34);
+          ctx.fillText(`GS  ${Math.round(st.gsKmh * dk)}${su}`, W - 16, H - 14);
+        }
+
+        ctx.restore();
+      }
+
+      // Єдина функція зміни режиму (як ACT.set_mode у v2.9)
+      function setMode(m) {
+        if (m === st.mode) return;
+        if (m === 2 && isWorkMode(st.mode)) st.prevMode = st.mode;
+        if (isWorkMode(m)) st.lastOnMode = m;
+        st.mode = m;
+        st.testMode = (m === 2);
+        if (m === 2) st.testTimer = 0;
+        // Пресет шарів застосовується лише для активних режимів 3..6 при зміні режиму (STBY і RDR OFF->ON не затирають ручні шари)
+        if (m >= 3 && m <= 6 && m !== st.lastWorkMode) {
+          st.lastWorkMode = m;
+          if (m === 3) { st.showMap = true; st.showWxr = false; }
+          else if (m === 4) { st.showWxr = true; st.showMap = false; }
+          else if (m === 5) { st.showTaws = true; st.showWxr = false; st.showMap = false; }
+          else if (m === 6) { st.showTrfc = true; st.showWxr = false; st.showMap = false; }
+        }
+        syncUI();
+      }
+
+      function exitTest() {
+        if (st.testMode) {
+          st.testMode = false;
+          st.testTimer = 0;
+          if (st.mode === 2) st.mode = isWorkMode(st.prevMode) ? st.prevMode : 4;
+        }
+      }
+
+      function syncUI() {
+        const setCls = (id, on, cls = "active") => {
+          const el = document.getElementById(id);
+          if (el) el.classList.toggle(cls, !!on);
+        };
+        setCls("btnTest", st.testMode, "warn-on");
+        setCls("btnF1", st.showF1); setCls("btnF2", st.showF2);
+        setCls("btnTaws", st.showTaws); setCls("btnTabl", st.showTabl);
+        setCls("btnPln", st.dispFmt === 2); setCls("btnWxr", st.showWxr);
+        setCls("btnNav", st.dispFmt === 1); setCls("btnCdu", st.showCdu);
+        document.getElementById("btnNav").textContent = st.dispFmt === 1 ? "ARC" : "N";
+
+        // Пульт РЛС (Фото 6)
+        setCls("pPwr", st.power, "on-grn");
+        setCls("pStop", st.freeze, "on-yel");
+        setCls("pRsrv", st.rsrvCh, "on-yel");
+        setCls("pAug", st.gainAuto, "on-grn");
+        setCls("pFmu", st.showF2, "on-grn");
+        setCls("pExec", st.showTabl, "on-grn");
+        setCls("pNm", st.unitsNm, "on-yel");
+        setCls("pPltNav", st.pltNav, "on-yel");
+        setCls("pAzmDa", st.azmDa, "on-grn");
+
+        const knobM = (st.mode === 0) ? st.lastOnMode : st.mode;
+        document.getElementById("knobModePtr").style.transform = `rotate(${KNOB_ANGLES[knobM] !== undefined ? KNOB_ANGLES[knobM] : 21}deg)`;
+        document.querySelectorAll("#modeLabels span").forEach(sp => {
+          sp.classList.toggle("sel", Number(sp.dataset.m) === knobM);
+        });
+
+        const swRdr = document.getElementById("swRdr");
+        const rdrOn = st.mode !== 0;
+        swRdr.classList.toggle("off", !rdrOn);
+        document.getElementById("lblRdrOn").style.color = rdrOn ? "#f6fa68" : "#eef8fa";
+        document.getElementById("lblRdrOff").style.color = !rdrOn ? "#f6fa68" : "#eef8fa";
+
+        document.getElementById("knobGainPtr").style.transform = `rotate(${-135 + st.gain * 270}deg)`;
+        document.getElementById("valGain").textContent = `${Math.round(st.gain * 100)}%`;
+        document.getElementById("ledGain").classList.toggle("lit", !st.gainAuto);
+        document.getElementById("ledTilt").classList.toggle("lit", st.tiltDeg !== 0);
+
+        document.getElementById("knobCrsPtr").style.transform = `rotate(${st.crsDeg}deg)`;
+        document.getElementById("valCrs").textContent = `${String(st.crsDeg).padStart(3,"0")}°`;
+
+        const mNames = ["OFF", "STBY", "TEST", "MAP", "WX", "TERR", "TRFC"];
+        document.getElementById("statusBadge").textContent = `R${rangeDisp()} • ${mNames[st.mode]} • ${st.unitsNm ? "NM/kt" : "km/h"}`;
+      }
+
+      // Прив'язка кнопок МФІ
+      document.getElementById("btnRngUp").addEventListener("click", () => { st.rangeIdx = Math.min(5, st.rangeIdx + 1); syncUI(); });
+      document.getElementById("btnRngDn").addEventListener("click", () => { st.rangeIdx = Math.max(0, st.rangeIdx - 1); syncUI(); });
+      document.getElementById("btnF1").addEventListener("click", () => { st.showF1 = !st.showF1; syncUI(); });
+      document.getElementById("btnF2").addEventListener("click", () => { st.showF2 = !st.showF2; syncUI(); });
+      document.getElementById("btnTaws").addEventListener("click", () => { exitTest(); st.showTabl = false; st.showTaws = !st.showTaws; syncUI(); });
+      document.getElementById("btnTabl").addEventListener("click", () => { exitTest(); st.showTabl = !st.showTabl; syncUI(); });
+      document.getElementById("btnInfUp").addEventListener("click", () => {
+        if (st.showTabl) st.tablPage = (st.tablPage + 1) % 3;
+        else st.tiltDeg = Math.min(15, +(st.tiltDeg + 0.5).toFixed(1));
+        syncUI();
+      });
+      document.getElementById("btnInfDn").addEventListener("click", () => {
+        if (st.showTabl) st.tablPage = (st.tablPage + 2) % 3;
+        else st.tiltDeg = Math.max(-15, +(st.tiltDeg - 0.5).toFixed(1));
+        syncUI();
+      });
+      document.getElementById("btnPln").addEventListener("click", () => { st.showTabl = false; exitTest(); st.dispFmt = (st.dispFmt === 2) ? 0 : 2; syncUI(); });
+      document.getElementById("btnWxr").addEventListener("click", () => { exitTest(); st.showTabl = false; st.showWxr = !st.showWxr; syncUI(); });
+      document.getElementById("btnNav").addEventListener("click", () => { st.showTabl = false; exitTest(); st.dispFmt = (st.dispFmt === 0) ? 1 : 0; syncUI(); });
+      document.getElementById("btnCdu").addEventListener("click", () => { st.showCdu = !st.showCdu; syncUI(); });
+      document.getElementById("btnTest").addEventListener("click", () => {
+        st.showTabl = false;
+        if (st.testMode) { exitTest(); syncUI(); } else setMode(2);
+      });
+      document.getElementById("btnBrtUp").addEventListener("click", () => { st.brt = Math.min(1, +(st.brt + 0.08).toFixed(2)); syncUI(); });
+      document.getElementById("btnBrtDn").addEventListener("click", () => { st.brt = Math.max(0.25, +(st.brt - 0.08).toFixed(2)); syncUI(); });
+
+      // Прив'язка пульта РЛС (Фото 6, v1.5 — механічний галетник працює і при RDR OFF, минаючи TEST)
+      document.getElementById("knobMode").addEventListener("click", () => {
+        if (st.mode === 0) {
+          let nxt = (st.lastOnMode % 6) + 1;
+          if (nxt === 2) nxt = 3;
+          if (isWorkMode(nxt)) st.lastOnMode = nxt;
+          syncUI();
+          return;
+        }
+        setMode((st.mode % 6) + 1);
+      });
+      document.querySelectorAll("#modeLabels span").forEach(sp => {
+        sp.addEventListener("click", () => {
+          const m = Number(sp.dataset.m);
+          if (st.mode === 0) {
+            if (isWorkMode(m)) { st.lastOnMode = m; syncUI(); }
+          } else {
+            setMode(m);
+          }
+        });
+      });
+      document.getElementById("pPwr").addEventListener("click", () => { st.power = !st.power; syncUI(); });
+      document.getElementById("pStop").addEventListener("click", () => { st.freeze = !st.freeze; syncUI(); });
+      document.getElementById("pRsrv").addEventListener("click", () => { st.rsrvCh = !st.rsrvCh; syncUI(); });
+      document.getElementById("pAug").addEventListener("click", () => { st.gainAuto = !st.gainAuto; syncUI(); });
+      document.getElementById("pFmu").addEventListener("click", () => { st.showF2 = !st.showF2; syncUI(); });
+      document.getElementById("pExec").addEventListener("click", () => { exitTest(); st.showTabl = !st.showTabl; syncUI(); });
+      document.getElementById("pNm").addEventListener("click", () => { st.unitsNm = !st.unitsNm; syncUI(); });
+      document.getElementById("pPltNav").addEventListener("click", () => { st.pltNav = !st.pltNav; syncUI(); });
+      document.getElementById("pAzmDa").addEventListener("click", () => { st.azmDa = !st.azmDa; syncUI(); });
+      document.getElementById("pTiltUp").addEventListener("click", () => { st.tiltDeg = Math.min(15, +(st.tiltDeg + 1).toFixed(1)); syncUI(); });
+      document.getElementById("pTiltDn").addEventListener("click", () => { st.tiltDeg = Math.max(-15, +(st.tiltDeg - 1).toFixed(1)); syncUI(); });
+      document.getElementById("pRngUp").addEventListener("click", () => { st.rangeIdx = Math.min(5, st.rangeIdx + 1); syncUI(); });
+      document.getElementById("pRngDn").addEventListener("click", () => { st.rangeIdx = Math.max(0, st.rangeIdx - 1); syncUI(); });
+
+      document.getElementById("swRdr").addEventListener("click", () => {
+        if (st.mode === 0) setMode(isWorkMode(st.lastOnMode) ? st.lastOnMode : 4);
+        else { setMode(0); flashMsg("РЛС ВИМКНЕНО (RDR OFF)"); }
+      });
+      document.getElementById("knobGain").addEventListener("click", () => {
+        st.gainAuto = false; st.gain = +(((st.gain + 0.1) % 1.05).toFixed(2)); if (st.gain > 1) st.gain = 0.1; syncUI();
+      });
+      document.getElementById("knobCrs").addEventListener("click", () => {
+        st.crsDeg = (st.crsDeg + 15) % 360; syncUI();
+      });
+
+      // Слайдери симуляції
+      document.getElementById("slAlt").addEventListener("input", e => {
+        st.altM = Number(e.target.value);
+        document.getElementById("valAlt").textContent = `${st.altM} м`;
+      });
+      document.getElementById("slVs").addEventListener("input", e => {
+        st.vsMs = Number(e.target.value);
+        document.getElementById("valVs").textContent = `${st.vsMs > 0 ? "+" : ""}${st.vsMs.toFixed(1)} м/с`;
+      });
+      document.getElementById("slTrk").addEventListener("input", e => {
+        st.trkDeg = Number(e.target.value);
+        st.psiDeg = (st.trkDeg + 4) % 360;
+        document.getElementById("valTrk").textContent = `${String(st.trkDeg).padStart(3,"0")}°`;
+      });
+      document.getElementById("slRoll").addEventListener("input", e => {
+        st.rollDeg = Number(e.target.value);
+        document.getElementById("valRoll").textContent = `${st.rollDeg > 0 ? "+" : ""}${st.rollDeg}°`;
+      });
+      document.getElementById("slWx").addEventListener("input", e => {
+        st.wxDrive = Number(e.target.value) / 100;
+        document.getElementById("valWx").textContent = `${e.target.value}%`;
+      });
+      document.getElementById("slZ").addEventListener("input", e => {
+        st.zDevKm = Number(e.target.value);
+        document.getElementById("valZ").textContent = `${st.zDevKm >= 0 ? "+" : ""}${st.zDevKm.toFixed(1)} км`;
+      });
+
+      // Пресети
+      document.getElementById("preTaws").addEventListener("click", () => {
+        st.power = true; st.showTabl = false; st.dispFmt = 0; st.rangeIdx = 2; st.altM = 1400;
+        st.showCdu = false; st.showF1 = false; st.showTrfc = false; setMode(5);
+        document.getElementById("slAlt").value = 1400; document.getElementById("valAlt").textContent = "1400 м";
+      });
+      document.getElementById("preWxr").addEventListener("click", () => {
+        st.power = true; st.showTabl = false; st.dispFmt = 0; st.rangeIdx = 2; st.altM = 5200; st.wxDrive = 0.85;
+        st.showTaws = false; st.showCdu = true; st.showF1 = true; st.showTrfc = true; setMode(4);
+        document.getElementById("slAlt").value = 5200; document.getElementById("valAlt").textContent = "5200 м";
+      });
+      document.getElementById("preTest").addEventListener("click", () => {
+        st.power = true; st.showTabl = false; st.dispFmt = 0; setMode(2);
+      });
+      document.getElementById("prePln").addEventListener("click", () => {
+        st.power = true; st.showTabl = false; exitTest(); st.dispFmt = 2; st.rangeIdx = 3;
+        st.showCdu = true; st.showF1 = true; st.showTrfc = true; syncUI();
+      });
+      document.getElementById("preTrfc").addEventListener("click", () => {
+        st.power = true; st.showTabl = false; st.dispFmt = 0; st.rangeIdx = 2;
+        st.showTaws = false; st.showCdu = true; st.showF1 = true; setMode(6);
+      });
+      document.getElementById("preInhib").addEventListener("click", () => {
+        st.power = true; st.showTabl = false; st.dispFmt = 0; st.altM = 80; st.showTaws = true;
+        document.getElementById("slAlt").value = 80; document.getElementById("valAlt").textContent = "80 м";
+        syncUI();
+      });
+
+      let lastTs = 0;
+      function loop(ts) {
+        const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+        lastTs = ts;
+        if (st.power && st.testMode) {
+          st.testTimer += dt;
+          if (st.testTimer >= 10.0) { exitTest(); syncUI(); }
+        }
+        if (st.msgTimer > 0) st.msgTimer = Math.max(0, st.msgTimer - dt);
+        if (st.power && !st.freeze && !st.testMode && st.mode !== 0 && st.mode !== 1) {
+          st.antDeg += st.antDir * 56 * dt;
+          if (st.antDeg >= 90) { st.antDeg = 90; st.antDir = -1; }
+          else if (st.antDeg <= -90) { st.antDeg = -90; st.antDir = 1; }
+        }
+        try {
+          render();
+        } catch (err) {
+          ctx.fillStyle = "#020304"; ctx.fillRect(0, 0, W, H);
+          ctx.fillStyle = "#ffbe18"; ctx.font = "14px monospace"; ctx.textAlign = "left";
+          ctx.fillText("ERR: " + String(err), 16, 40);
+        }
+        requestAnimationFrame(loop);
+      }
+
+      syncUI();
+      try { render(); } catch (err) {}
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
+```
